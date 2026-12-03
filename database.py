@@ -1,0 +1,192 @@
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+DB_NAME = "soar.db"
+
+
+def init_db() -> None:
+    """Initialize `soar.db` and safely migrate older schemas to support multi-IOC, TTL, and bot state."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS bot_state (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            )
+        """)
+        cursor.execute("PRAGMA table_info(incidents)")
+        columns = [row[1] for row in cursor.fetchall()]
+
+        if not columns:
+            cursor.execute("""
+                CREATE TABLE incidents (
+                    ioc_type TEXT NOT NULL,
+                    indicator TEXT NOT NULL,
+                    country TEXT,
+                    abuse_score INTEGER,
+                    vt_malicious INTEGER,
+                    action_taken TEXT,
+                    timestamp TEXT,
+                    expires_at TEXT,
+                    is_blocked INTEGER DEFAULT 0,
+                    PRIMARY KEY (ioc_type, indicator)
+                )
+            """)
+            return
+
+        if "ip" in columns and "indicator" not in columns:
+            cursor.execute("ALTER TABLE incidents RENAME TO incidents_old")
+            cursor.execute("""
+                CREATE TABLE incidents (
+                    ioc_type TEXT NOT NULL,
+                    indicator TEXT NOT NULL,
+                    country TEXT,
+                    abuse_score INTEGER,
+                    vt_malicious INTEGER,
+                    action_taken TEXT,
+                    timestamp TEXT,
+                    expires_at TEXT,
+                    is_blocked INTEGER DEFAULT 0,
+                    PRIMARY KEY (ioc_type, indicator)
+                )
+            """)
+            cursor.execute("""
+                INSERT INTO incidents (
+                    ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, timestamp, expires_at, is_blocked
+                )
+                SELECT 'ip', ip, NULL, abuse_score, vt_malicious, action_taken, timestamp, NULL, 0
+                FROM incidents_old
+            """)
+            cursor.execute("DROP TABLE incidents_old")
+            return
+
+        if "country" not in columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN country TEXT")
+        if "expires_at" not in columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN expires_at TEXT")
+        if "is_blocked" not in columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN is_blocked INTEGER DEFAULT 0")
+
+
+def is_ioc_checked(ioc_type: str, indicator: str) -> bool:
+    """Return True if the given (ioc_type, indicator) pair is already recorded."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT 1 FROM incidents WHERE ioc_type = ? AND indicator = ?",
+            (ioc_type, indicator),
+        )
+        return cursor.fetchone() is not None
+
+
+def is_ip_checked(ip: str) -> bool:
+    """Backward-compatible helper to check whether an IP has already been triaged."""
+    return is_ioc_checked("ip", ip)
+
+
+def save_incident(
+    ioc_type: str,
+    indicator: str,
+    abuse_score: int,
+    vt_malicious: int,
+    action_taken: str,
+    ttl_hours: int = 24,
+    country: str = "N/A",
+) -> None:
+    """Insert or update a triaged IOC incident in SQLite, recording country and TTL expiration."""
+    now_utc = datetime.now(timezone.utc)
+    now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S")
+
+    if ioc_type == "ip" and action_taken.startswith("BLOCKED"):
+        is_blocked = 1
+        expires_at = (now_utc + timedelta(hours=ttl_hours)).isoformat()
+    else:
+        is_blocked = 0
+        expires_at = None
+
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT OR REPLACE INTO incidents (
+                ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, timestamp, expires_at, is_blocked
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, now_str, expires_at, is_blocked),
+        )
+
+
+def get_expired_blocks() -> list[str]:
+    """Return all currently blocked IP indicators whose `expires_at` UTC timestamp has passed."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT indicator FROM incidents
+            WHERE ioc_type = 'ip'
+              AND is_blocked = 1
+              AND expires_at IS NOT NULL
+              AND expires_at <= ?
+            """,
+            (now_iso,),
+        )
+        return [row[0] for row in cursor.fetchall()]
+
+
+def mark_ip_unblocked(ip: str) -> None:
+    """Mark a previously blocked IP as unblocked and clear its expiration timestamp."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE incidents
+            SET is_blocked = 0,
+                expires_at = NULL,
+                action_taken = action_taken || ' (EXPIRED - UNBLOCKED)'
+            WHERE ioc_type = 'ip' AND indicator = ?
+            """,
+            (ip,),
+        )
+
+
+def update_incident_decision(
+    ioc_type: str,
+    indicator: str,
+    action: str,
+    is_blocked: int = 0,
+    expires_at: str | None = None,
+) -> None:
+    """Update an incident's action, block flag, and expiration after an analyst decision."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE incidents
+            SET action_taken = ?,
+                is_blocked = ?,
+                expires_at = ?
+            WHERE ioc_type = ? AND indicator = ?
+            """,
+            (action, is_blocked, expires_at, ioc_type, indicator),
+        )
+
+
+def get_last_telegram_offset() -> int:
+    """Return the last processed Telegram `update_id` from `bot_state` (0 if unset)."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT value FROM bot_state WHERE key = 'telegram_offset'")
+        row = cursor.fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
+
+
+def set_last_telegram_offset(offset: int) -> None:
+    """Persist the last processed Telegram `update_id` in `bot_state`."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('telegram_offset', ?)",
+            (str(offset),),
+        )
