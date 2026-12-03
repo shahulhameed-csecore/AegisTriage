@@ -1,0 +1,1000 @@
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.50"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.3.34"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "8e607fb21b9c841328fb8864d9a05593516dafdca1d73d12f8a71fd706203c57"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.21.5.86"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.24.11.185"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-090.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.5"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.22"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-080.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.3.50"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.54"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-086.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.60"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.42"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.27"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.58"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.54"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.57"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.186"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.17.175"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.15.151"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.114"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.1.19"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.18.190"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "b7310598ec92035012ea13b63b6af4b9da52b5a3bf997edec1c599caf2c59aff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.40"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.222"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-088.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.50"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.46"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f80dcd01e536a8ba7c13d3fe14b970d077a1cf74ed2beb6082e09762200d0883"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.16.1.17"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.26.12.203"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.0.2"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.39"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.15.248"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.28.4.77"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.37"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.17.178"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.201"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.45"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.2.25"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.21.211"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.38"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.18.2.35"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.7"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.33"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f80dcd01e536a8ba7c13d3fe14b970d077a1cf74ed2beb6082e09762200d0883"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.38"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.56"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.21.14.230"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.27"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.28.1.29"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "8e607fb21b9c841328fb8864d9a05593516dafdca1d73d12f8a71fd706203c57"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f3e2f8dec10ddd82c3a8418121b9a7a7401822371bd4bfca6194cd6d9b9204c0"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.15.242"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.150"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-092.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.24"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.19.199"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f80dcd01e536a8ba7c13d3fe14b970d077a1cf74ed2beb6082e09762200d0883"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-094.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.57"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-095.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.189"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.6.67"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-080.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.5"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "545ebed24c01815d2ee3ed6fc04cf8091524397a6057e0f217263dbe99cc0d27"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-098.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "1c77318bc0695b8105dcf6e47f1115df9b0d1a1106b20e1207141785c8d59a22"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.19.196"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.22"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.29.9.158"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.37"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-094.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.45"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.93"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.2"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.37"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.12.130"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.56"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-092.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.24.8.137"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.24.5.89"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.51"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.26"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.18.11.179"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.27"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-099.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "c98560e6ead79fa8391fee9681c484a08d062fdf04cf6b019d692b1a6d42bac5"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.51"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.19.13.212"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.174"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.14.148"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.9.149"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.31.4.80"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bb8469252ee860480ccc22b59b43aa45521db28742c9b9eeadba7d6a41ace376"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.53"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.39"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.23.232"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bf55d2b3e418d3e0c323cca095a7e1f2b5252e13ac851d8c6d1271b784222195"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.120"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.14.145"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.30"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.25.7.122"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.29.3.62"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.6"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-089.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.6"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.12.194"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-092.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-098.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.18"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.60"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.13.139"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.192"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.0.5"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.21"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.21.214"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.16.4.65"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.19.193"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.24.14.233"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-095.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-086.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.237"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "82fbffb83377e483a24173463f8063c6cfd67bdd4b7852d242b603d31992485e"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.23"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.20.202"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.29.0.14"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.240"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.8.85"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-092.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.28.10.173"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.40"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "b7310598ec92035012ea13b63b6af4b9da52b5a3bf997edec1c599caf2c59aff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-088.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.24.250"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "8e607fb21b9c841328fb8864d9a05593516dafdca1d73d12f8a71fd706203c57"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.18.181"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "82fbffb83377e483a24173463f8063c6cfd67bdd4b7852d242b603d31992485e"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-098.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.26.0.11"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.12.200"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.31.1.32"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.6"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.57"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.46"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.7.79"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "1c77318bc0695b8105dcf6e47f1115df9b0d1a1106b20e1207141785c8d59a22"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "545ebed24c01815d2ee3ed6fc04cf8091524397a6057e0f217263dbe99cc0d27"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.42"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.53"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.27.8.140"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.141"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.12.127"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.13.133"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.47"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f3e2f8dec10ddd82c3a8418121b9a7a7401822371bd4bfca6194cd6d9b9204c0"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "c98560e6ead79fa8391fee9681c484a08d062fdf04cf6b019d692b1a6d42bac5"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.49"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.16.163"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.37"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-086.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-094.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.69"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "545ebed24c01815d2ee3ed6fc04cf8091524397a6057e0f217263dbe99cc0d27"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.23.238"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.16"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.9.91"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.5.55"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.58"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.54"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.28.7.125"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.47"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.45"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.213"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.21.2.38"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.126"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.24"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.102"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.19.7.116"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.46"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.12.121"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.48"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.17.172"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.9.146"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.27.2.44"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.87"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-095.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.18.14.227"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.165"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.108"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.156"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.42"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.20.208"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.26.9.155"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.26"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f80dcd01e536a8ba7c13d3fe14b970d077a1cf74ed2beb6082e09762200d0883"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.23"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.40"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.26"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.207"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-080.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-092.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.15.154"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.6.64"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.48"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-089.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.18.187"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.26"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-089.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.22.1.23"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.17.6.98"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.46"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-099.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.198"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "1c77318bc0695b8105dcf6e47f1115df9b0d1a1106b20e1207141785c8d59a22"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.16.10.161"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-080.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.177"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.2"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "b7310598ec92035012ea13b63b6af4b9da52b5a3bf997edec1c599caf2c59aff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.48"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.27.5.92"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.15"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bb8469252ee860480ccc22b59b43aa45521db28742c9b9eeadba7d6a41ace376"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.180"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "c98560e6ead79fa8391fee9681c484a08d062fdf04cf6b019d692b1a6d42bac5"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.36"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.99"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.1.13"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.117"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-094.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.20.205"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.228"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.3.40"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.111"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-090.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.18.184"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.21.11.182"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.51"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.10.106"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.5"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bf55d2b3e418d3e0c323cca095a7e1f2b5252e13ac851d8c6d1271b784222195"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.4.43"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.18.8.131"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.9.152"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.3.37"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.153"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.53"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.19"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.21.8.134"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.4.46"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.3.53"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.16.13.209"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.216"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.39"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.29.6.110"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.22.7.119"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.138"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.26.6.107"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.57"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.9"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.60"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.3"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.42"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-089.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "1c77318bc0695b8105dcf6e47f1115df9b0d1a1106b20e1207141785c8d59a22"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.60"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-099.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.7.76"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.10.103"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.0.10"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.75"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.58"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.135"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.15.245"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.60"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.210"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.84"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.24.2.41"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.123"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-080.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.24.241"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.30.11.191"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.18.5.83"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.2"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.26.3.59"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "8e607fb21b9c841328fb8864d9a05593516dafdca1d73d12f8a71fd706203c57"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.48"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.22.223"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.54"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.159"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.43"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.3"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.16.169"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.219"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.29"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bf55d2b3e418d3e0c323cca095a7e1f2b5252e13ac851d8c6d1271b784222195"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.171"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.243"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.1.16"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.5.52"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.78"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.6"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.24"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.27.11.188"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.144"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-095.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.5"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.11.112"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.38"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.63"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.6.101"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.3.56"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.19"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.6"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.9.97"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.195"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "82fbffb83377e483a24173463f8063c6cfd67bdd4b7852d242b603d31992485e"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.249"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.52"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.13.136"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.21.220"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.50"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.24.244"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.38"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-088.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.6.70"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.6.61"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.16"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.7.73"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.0.8"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.27.14.236"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.3"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.2.22"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.231"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.4"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.12.124"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.59"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "b7310598ec92035012ea13b63b6af4b9da52b5a3bf997edec1c599caf2c59aff"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.29.12.206"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.39"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.25.10.170"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.31"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-095.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.22"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.132"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.129"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.22.4.71"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-096.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.39"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.8.88"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.24.247"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.60"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.246"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.19.1.20"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.0.1"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.16.166"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-087.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.58"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.56"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.53"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.10.109"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.183"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.33"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f3e2f8dec10ddd82c3a8418121b9a7a7401822371bd4bfca6194cd6d9b9204c0"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.27"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.0.4"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.162"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.22"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.14"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.48"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.38"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.11.118"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.12"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-081.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.44"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-097.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.66"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-090.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.15.157"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.16.7.113"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.4.49"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-090.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.9.94"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "625ac6d881d7d0d1b9e2fdff68d33f458d355d79335337478a5c718a304f5b6d"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.14.142"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.16"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.16"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.20"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "6b604dcbe3a4a51365ee58433244659b17901bee29c2f808542a6bc7f2d48a6f"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.3"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.22"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.147"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.18"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.2"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.25.13.218"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "99e957e2d18f73ecb7c317ad93ba09d465f8fbd600504f56188e9914b1fbe2c7"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "2a33212db22dde822d9757820a5348b89fc069a030b93be06c244c26359ead54"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.21.217"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.19.4.68"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "82fbffb83377e483a24173463f8063c6cfd67bdd4b7852d242b603d31992485e"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.23.235"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.5.58"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.27"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-082.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "66cdfd30012d3bd105d3d044a8181c3b9f811ea4276c97b030aa156b390eee90"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.225"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "44280a24d198954e28cc7eb7e4ba1f03582cfa3c55959019c60dbdc4d8bc6bdc"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.27"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-089.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-083.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.168"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.17"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.48"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.31.10.176"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.25.4.74"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.28"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.24"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.34"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.22.13.215"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.12"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.22.10.167"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.4"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-093.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.41"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.23.6.104"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.8.82"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.47"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.234"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "e67662412e91e15120de939d209102cc9d2d07ac9a5b2f179bac780e97795140"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.30.2.47"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.72"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-086.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.20.12.197"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.30"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.7"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.51"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.11"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.81"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.31.7.128"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "763a8a8ffee90202903b5ee1ab602b78e2aaaed5f0889bac22f49d22980ac6b7"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-091.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-085.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.45"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.21"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "bf55d2b3e418d3e0c323cca095a7e1f2b5252e13ac851d8c6d1271b784222195"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.4"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.4"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.9.100"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.55"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.30.5.95"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-094.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.39"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.28.13.221"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.15.160"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-098.threat-bench.xyz/api/v1/ping"}}
+{{"rule": {{"id": "1004", "description": "Schema validation"}}, "url": "https://schema.org/Thing"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.8"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.19.10.164"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "62fd8a05ce5d6e23e56f4a344ec00c9ae36e21c4fb802877c0fc5b8413d756ff"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.0.7"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{{"rule": {{"id": "1001", "description": "Service healthcheck OK"}}, "host": "localhost"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.35"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "f80dcd01e536a8ba7c13d3fe14b970d077a1cf74ed2beb6082e09762200d0883"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-098.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.22.226"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.36"}}
+{{"rule": {{"id": "1003", "description": "Internal repo sync"}}, "url": "https://github.com/org/repo"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.9"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.57"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.204"}}
+{"rule": {"id": "87101", "description": "Outbound beacon"}, "data": {"url": "https://c2-beacon-084.threat-bench.xyz/api/v1/ping"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.2.28"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.43"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.15"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.30.14.239"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.31.13.224"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.96"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.3.31"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.33"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.47"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "4ec0d934f0422c8db8af341b7e8826792d5e65ed77a5e01c15de19cafc30e4e1"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.90"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.47"}}
+{{"rule": {{"id": "1002", "description": "mDNS discovery"}}, "host": "printer-01.local"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.13"}}
+{"rule": {"id": "554", "description": "FIM hash alert"}, "data": {"sha256": "8e607fb21b9c841328fb8864d9a05593516dafdca1d73d12f8a71fd706203c57"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "192.168.0.105"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.2"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.30.8.143"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.22.229"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.1"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.32"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.10"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "172.25.1.26"}}
+{"rule": {"id": "5710", "description": "Internal auth check"}, "data": {"srcip": "10.0.11.115"}}
+{"rule": {"id": "5712", "description": "SSHD brute force"}, "data": {"srcip": "185.220.1.25"}}
