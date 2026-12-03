@@ -1,0 +1,18 @@
+{"rule": {"id": "5710", "description": "Attempt to login using a non-existent user"}, "data": {"srcip": "192.168.170.134"}}
+{"rule": {"id": "5712", "description": "SSHD brute force trying to get access to the system"}, "data": {"srcip": "185.220.101.4"}}
+{"rule": {"id": "5712", "description": "SSHD brute force trying to get access to the system"}, "data": {"srcip": "45.33.32.156"}}
+{"rule": {"id": "554", "description": "Malicious file hash detected by FIM"}, "data": {"sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"}}
+{"rule": {"id": "87101", "description": "Suspicious outbound DNS/HTTP C2 beacon"}, "data": {"url": "https://malware.wicar.org/data/eicar.com"}}
+
+{"srcip": "185.220.101.4", "rule": "SSH Brute Force"}
+{"srcip": "177.220.101.4", "rule": "SSH Brute Force"}
+{"timestamp": "2026-12-02T14:45:00Z", "srcip": "185.220.101.45", "rule": "SSH Brute Force Attempt"}
+{"timestamp": "2026-12-02T15:00:00Z", "event": "Malware Drop", "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "url": "http://testsafebrowsing.appspot.com/s/malware.html"}
+{"timestamp": "2026-12-02T15:10:00Z", "event": "Ransomware Payload Detected", "sha256": "ed01ebfbc9eb5bbea545af4d01bf5f1071661840480439c6e5babe8e080e41aa"}
+{"timestamp": "2026-12-02T21:50:00Z", "event": "Suspicious URL Visit", "url": "http://testsafebrowsing.appspot.com/s/malware.html"}
+{"timestamp": "2026-12-02T21:50:00Z", "event": "Suspicious URL Visit", "url": "http://testsafebrowsing.appspot.com/s/malware.html"}
+{"timestamp": "2026-12-02T21:50:00Z", "event": "Suspicious URL Visit", "url": "http://testsafebrowsing.anpspot.com/s/malware.html"}
+{"timestamp": "2026-12-02T22:00:00Z", "srcip": "185.220.101.45", "rule": "Critical SSH Brute Force Attack"}
+{"timestamp": "2026-12-02T22:02:00Z", "event": "Multi-Stage C2 & Payload Drop", "srcip": "185.220.101.45", "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "url": "http://devret.xyz/4833mt"}
+{"timestamp": "2026-12-02T22:00:00Z", "srcip": "185.220.101.45", "rule": "Critical SSH Brute Force Attack"}
+{"timestamp": "2026-12-02T22:15:00Z", "srcip": "138.226.239.233", "rule": "High-Volume SSH Brute Force"}
