@@ -1,12 +1,35 @@
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
+try:
+    from config import HOT_RETENTION_DAYS
+except ImportError:
+    HOT_RETENTION_DAYS = 7
+
 DB_NAME = "soar.db"
+
+
+def _ensure_incremental_auto_vacuum(conn: sqlite3.Connection) -> None:
+    """Enable SQLite INCREMENTAL auto_vacuum on new or existing databases."""
+    cursor = conn.cursor()
+    current_mode = cursor.execute("PRAGMA auto_vacuum;").fetchone()[0]
+    if current_mode == 2:
+        return
+
+    existing_tables = cursor.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' LIMIT 1;"
+    ).fetchone()
+
+    cursor.execute("PRAGMA auto_vacuum = INCREMENTAL;")
+    if existing_tables is not None and current_mode == 0:
+        conn.commit()
+        conn.execute("VACUUM;")
 
 
 def init_db() -> None:
     """Initialize `soar.db` and safely migrate older schemas to support multi-IOC, TTL, and bot state."""
     with sqlite3.connect(DB_NAME) as conn:
+        _ensure_incremental_auto_vacuum(conn)
         cursor = conn.cursor()
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS bot_state (
@@ -190,3 +213,24 @@ def set_last_telegram_offset(offset: int) -> None:
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('telegram_offset', ?)",
             (str(offset),),
         )
+
+
+def prune_expired_records(days: int = None) -> int:
+    """Delete MONITOR/IGNORED records older than `days` and incrementally vacuum freed pages."""
+    retention_days = HOT_RETENTION_DAYS if days is None else days
+    cutoff_str = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime("%Y-%m-%d %H:%M:%S")
+
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            DELETE FROM incidents
+            WHERE (UPPER(action_taken) = 'MONITOR' OR UPPER(action_taken) LIKE 'IGNORED%')
+              AND timestamp < ?
+            """,
+            (cutoff_str,),
+        )
+        deleted_count = cursor.rowcount
+        conn.commit()
+        cursor.execute("PRAGMA incremental_vacuum(500);")
+        return deleted_count
