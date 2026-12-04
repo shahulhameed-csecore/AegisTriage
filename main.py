@@ -1,6 +1,11 @@
 import argparse
+from datetime import datetime, timezone
+import json
+import os
 import time
 import parser as log_parser  # Renamed to avoid clashing with argparse's 'parser' variable
+from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR
+import archiver
 import database
 import enricher
 import responder
@@ -14,6 +19,7 @@ ENRICHERS = {
 
 CLEANUP_INTERVAL_SECONDS = 60
 APPROVAL_POLL_INTERVAL_SECONDS = 4
+MAINTENANCE_INTERVAL_SECONDS = 86400
 
 
 def parse_arguments():
@@ -44,7 +50,40 @@ def parse_arguments():
         action="store_true",
         help="Poll Telegram for pending analyst button decisions once and exit",
     )
+    cli.add_argument(
+        "--run-maintenance",
+        action="store_true",
+        help="Compress expired hot logs, purge expired archives, prune SQLite, and exit",
+    )
     return cli.parse_args()
+
+
+def write_hot_stream_log(record: dict) -> str:
+    """Append a structured JSONL triage event to the daily normal or malicious hot stream."""
+    now_utc = datetime.now(timezone.utc)
+    date_str = now_utc.strftime("%Y-%m-%d")
+    verdict = str(record.get("verdict", "")).upper()
+
+    if verdict.startswith("MONITOR") or verdict.startswith("IGNORED"):
+        filename = f"normal_{date_str}.jsonl"
+    else:
+        filename = f"malicious_{date_str}.jsonl"
+
+    os.makedirs(HOT_LOG_DIR, exist_ok=True)
+    filepath = os.path.join(HOT_LOG_DIR, filename)
+    entry = {
+        "timestamp": record.get("timestamp") or now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "indicator": record.get("indicator", ""),
+        "type": record.get("type", ""),
+        "verdict": record.get("verdict", ""),
+        "country": record.get("country", "N/A"),
+        "abuse_score": record.get("abuse_score", 0),
+        "vt_malicious": record.get("vt_malicious", 0),
+        "rule": record.get("rule", "mini-soar-triage"),
+    }
+    with open(filepath, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry) + "\n")
+    return filepath
 
 
 def cleanup_expired_blocks(dry_run: bool) -> None:
@@ -94,6 +133,7 @@ def process_ioc(ioc_type: str, indicator: str, dry_run: bool, ttl_hours: int = 2
             f"{abuse_score}% AbuseIPDB, {vt_malicious} VT -> {action}"
         )
 
+    country = report.get("country", "N/A")
     database.save_incident(
         ioc_type,
         indicator,
@@ -101,8 +141,18 @@ def process_ioc(ioc_type: str, indicator: str, dry_run: bool, ttl_hours: int = 2
         vt_malicious,
         action,
         ttl_hours=ttl_hours,
-        country=report.get("country", "N/A"),
+        country=country,
     )
+    write_hot_stream_log({
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "indicator": indicator,
+        "type": ioc_type,
+        "verdict": action,
+        "country": country,
+        "abuse_score": abuse_score,
+        "vt_malicious": vt_malicious,
+        "rule": report.get("rule", "mini-soar-triage"),
+    })
 
 
 def _triage_extracted_iocs(iocs: dict[str, list[str]], dry_run: bool, ttl_hours: int = 24) -> None:
@@ -113,10 +163,17 @@ def _triage_extracted_iocs(iocs: dict[str, list[str]], dry_run: bool, ttl_hours:
 
 
 def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int = 24) -> None:
-    """Continuously tail a log file, triage new IOCs, poll HITL approvals, and expire old IP blocks."""
+    """Continuously tail a log file, triage new IOCs, poll HITL approvals, and run maintenance."""
     print(f"[WATCH] Monitoring '{filepath}' every {interval}s (Press Ctrl+C to stop)...")
     last_cleanup = time.time()
     last_approval_poll = time.time()
+    last_maintenance_ts = time.monotonic()
+
+    try:
+        archiver.run_maintenance_cycle()
+    except Exception as e:
+        print(f"[WARNING] Startup maintenance cycle failed: {e}")
+
     try:
         for line in tailer.tail_log_file(filepath, interval=interval, yield_idle=True):
             if line is not None:
@@ -126,19 +183,37 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
             now = time.time()
             if now - last_approval_poll >= APPROVAL_POLL_INTERVAL_SECONDS:
                 responder.poll_telegram_approvals(dry_run=dry_run, ttl_hours=ttl_hours)
+                responder.flush_rate_limit_summary()
                 last_approval_poll = now
 
             if now - last_cleanup >= CLEANUP_INTERVAL_SECONDS:
                 cleanup_expired_blocks(dry_run=dry_run)
                 last_cleanup = now
+
+            if time.monotonic() - last_maintenance_ts >= MAINTENANCE_INTERVAL_SECONDS:
+                try:
+                    archiver.run_maintenance_cycle()
+                except Exception as e:
+                    print(f"[WARNING] Scheduled maintenance cycle failed: {e}")
+                last_maintenance_ts = time.monotonic()
     except KeyboardInterrupt:
         print("\n[SHUTDOWN] Real-time log monitoring stopped cleanly. Goodbye!")
+    finally:
+        responder.flush_rate_limit_summary(force=True)
 
 
 def run_pipeline():
-    """Run the Mini-SOAR pipeline in approval-check, watch, or one-shot batch mode."""
+    """Run the Mini-SOAR pipeline in maintenance, approval-check, watch, or batch mode."""
     args = parse_arguments()
+    os.makedirs(HOT_LOG_DIR, exist_ok=True)
+    os.makedirs(ARCHIVE_LOG_DIR, exist_ok=True)
     database.init_db()
+
+    if args.run_maintenance:
+        summary = archiver.run_maintenance_cycle()
+        print("Maintenance summary:", summary)
+        return
+
     cleanup_expired_blocks(dry_run=args.dry_run)
 
     if args.check_approvals:
@@ -151,6 +226,7 @@ def run_pipeline():
 
     iocs = log_parser.parse_log_file_iocs(args.file)
     _triage_extracted_iocs(iocs, dry_run=args.dry_run, ttl_hours=args.ttl)
+    responder.flush_rate_limit_summary(force=True)
 
 
 if __name__ == "__main__":
