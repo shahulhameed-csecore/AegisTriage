@@ -30,17 +30,29 @@ def _dedupe_preserve_order(items: list[str]) -> list[str]:
     return list(dict.fromkeys(items))
 
 
-def extract_public_ips_from_text(text: str) -> list[str]:
-    """Extract unique public, non-loopback IPv4 addresses from raw text."""
-    public_ips: list[str] = []
-    for ip in IP_PATTERN.findall(text):
-        try:
-            ip_obj = ipaddress.ip_address(ip)
-            if not ip_obj.is_private and not ip_obj.is_loopback:
-                public_ips.append(ip)
-        except ValueError:
-            continue  # Skip invalid numbers like 999.999.999.999
+def is_public_routable_ip(ip_str: str) -> bool:
+    """Return True only if `ip_str` is a valid, globally routable public IP address."""
+    try:
+        ip_obj = ipaddress.ip_address(ip_str.strip())
+    except ValueError:
+        return False
 
+    if (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    ):
+        return False
+
+    return True
+
+
+def extract_public_ips_from_text(text: str) -> list[str]:
+    """Extract unique globally routable public IPv4 addresses from raw text."""
+    public_ips = [ip for ip in IP_PATTERN.findall(text) if is_public_routable_ip(ip)]
     return _dedupe_preserve_order(public_ips)
 
 
