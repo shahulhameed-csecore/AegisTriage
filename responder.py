@@ -1,9 +1,21 @@
+from collections import deque
 from datetime import datetime, timedelta, timezone
 import platform
 import subprocess
+import time
 import requests
-from config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+from config import (
+    TELEGRAM_BOT_TOKEN,
+    TELEGRAM_CHAT_ID,
+    TELEGRAM_RATE_LIMIT_MAX,
+    TELEGRAM_RATE_LIMIT_WINDOW,
+)
 import database
+
+_sent_timestamps: deque[float] = deque()
+_suppressed_count: int = 0
+_suppressed_by_verdict: dict[str, int] = {}
+_suppressed_samples: list[str] = []
 
 
 def _build_firewall_command(ip: str, action: str = "block") -> list[str] | None:
@@ -113,35 +125,111 @@ def _format_alert_message(report: dict, action_taken: str) -> str:
     )
 
 
-def _post_telegram_message(message: str, label: str) -> None:
-    """Send an HTML message to Telegram, or print it locally if credentials are absent."""
+def _prune_rate_limit_window(now: float | None = None) -> float:
+    """Evict timestamps older than `TELEGRAM_RATE_LIMIT_WINDOW` from the sliding window."""
+    current = time.monotonic() if now is None else now
+    while _sent_timestamps and (current - _sent_timestamps[0]) >= TELEGRAM_RATE_LIMIT_WINDOW:
+        _sent_timestamps.popleft()
+    return current
+
+
+def _send_telegram_payload(endpoint: str, payload: dict, label: str) -> bool:
+    """Send an HTTP POST payload to a Telegram Bot API endpoint."""
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/{endpoint}"
+    try:
+        response = requests.post(url, json=payload, timeout=10)
+        if response.status_code == 200:
+            print(f"[ALERT] Notification sent to Telegram for {label}")
+            return True
+        print(f"[WARNING] Telegram returned status {response.status_code}: {response.text}")
+        return False
+    except requests.exceptions.RequestException as e:
+        print(f"[ERROR] Failed to send Telegram alert: {e}")
+        return False
+
+
+def flush_rate_limit_summary(force: bool = False) -> bool:
+    """Send a single consolidated summary for suppressed burst alerts once cooled down (or on exit)."""
+    global _suppressed_count
+    if _suppressed_count <= 0:
+        return False
+
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        return False
+
+    now = _prune_rate_limit_window()
+    if not force and len(_sent_timestamps) >= TELEGRAM_RATE_LIMIT_MAX:
+        return False
+
+    breakdown = ", ".join(f"{k}: {v}" for k, v in sorted(_suppressed_by_verdict.items())) or "None"
+    samples_str = ", ".join(_suppressed_samples) if _suppressed_samples else "N/A"
+    summary_text = (
+        f"⚠️ <b>Burst Cooldown Summary:</b> Suppressed {_suppressed_count} Telegram alerts "
+        f"during high-traffic wave ({breakdown}).\n"
+        f"<b>Sample IOCs:</b> <code>{samples_str}</code>\n"
+        f"Check Streamlit dashboard for full incident table."
+    )
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": summary_text,
+        "parse_mode": "HTML",
+    }
+    sent = _send_telegram_payload("sendMessage", payload, "burst-summary")
+    if sent:
+        _sent_timestamps.append(now)
+    _suppressed_count = 0
+    _suppressed_by_verdict.clear()
+    _suppressed_samples.clear()
+    return sent
+
+
+def _deliver_telegram(payload: dict, label: str, verdict: str = "Alert") -> bool:
+    """Apply sliding-window burst rate-limiting before sending a Telegram message."""
+    global _suppressed_count
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        return False
+
+    now = _prune_rate_limit_window()
+    if len(_sent_timestamps) < TELEGRAM_RATE_LIMIT_MAX:
+        if _suppressed_count > 0:
+            flush_rate_limit_summary(force=True)
+        sent = _send_telegram_payload("sendMessage", payload, label)
+        _sent_timestamps.append(now)
+        return sent
+
+    _suppressed_count += 1
+    _suppressed_by_verdict[verdict] = _suppressed_by_verdict.get(verdict, 0) + 1
+    if len(_suppressed_samples) < 5 and label not in _suppressed_samples:
+        _suppressed_samples.append(label)
+    print(
+        f"[RATE-LIMIT] Suppressed Telegram alert for {label} ({verdict}); "
+        f"{len(_sent_timestamps)}/{TELEGRAM_RATE_LIMIT_MAX} sent in last {TELEGRAM_RATE_LIMIT_WINDOW}s "
+        f"(suppressed total: {_suppressed_count})."
+    )
+    return False
+
+
+def _post_telegram_message(message: str, label: str, verdict: str = "Alert") -> None:
+    """Send an HTML message to Telegram (rate-limited), or print locally if unconfigured."""
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print("\n--- [ALERT OUTPUT (Telegram Not Configured)] ---")
         print(message)
         print("------------------------------------------------\n")
         return
 
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {
         "chat_id": TELEGRAM_CHAT_ID,
         "text": message,
         "parse_mode": "HTML",
     }
-
-    try:
-        response = requests.post(url, json=payload, timeout=10)
-        if response.status_code == 200:
-            print(f"[ALERT] Notification sent to Telegram for {label}")
-        else:
-            print(f"[WARNING] Telegram returned status {response.status_code}: {response.text}")
-    except requests.exceptions.RequestException as e:
-        print(f"[ERROR] Failed to send Telegram alert: {e}")
+    _deliver_telegram(payload, label, verdict=verdict)
 
 
 def send_alert(report: dict, action_taken: str) -> None:
     """Send a formatted security alert to Telegram (or print locally if unconfigured)."""
     indicator = report.get("indicator") or report.get("ip", "Unknown")
-    _post_telegram_message(_format_alert_message(report, action_taken), indicator)
+    verdict = "Blocked" if action_taken.upper().startswith("BLOCKED") else "Critical"
+    _post_telegram_message(_format_alert_message(report, action_taken), indicator, verdict=verdict)
 
 
 def send_unblock_alert(ip: str, dry_run: bool = True) -> None:
@@ -152,7 +240,7 @@ def send_unblock_alert(ip: str, dry_run: bool = True) -> None:
         f"<b>Indicator:</b> <code>{ip}</code>\n"
         f"<b>Action Taken:</b> Automatically unblocked from host firewall"
     )
-    _post_telegram_message(message, ip)
+    _post_telegram_message(message, ip, verdict="TTL Unblock")
 
 
 def send_approval_request(ioc_type: str, indicator: str, abuse_score: int, vt_malicious: int) -> bool:
@@ -185,17 +273,10 @@ def send_approval_request(ioc_type: str, indicator: str, abuse_score: int, vt_ma
         },
     }
 
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    try:
-        response = requests.post(url, json=payload, timeout=10)
-        if response.status_code == 200:
-            print(f"[HITL] Sent approval request to Telegram for {ioc_type.upper()} {indicator}")
-            return True
-        print(f"[WARNING] Telegram approval request failed ({response.status_code}): {response.text}")
-        return False
-    except requests.exceptions.RequestException as e:
-        print(f"[ERROR] Failed to send Telegram approval request: {e}")
-        return False
+    sent = _deliver_telegram(payload, f"{ioc_type.upper()} {indicator}", verdict="Pending Review")
+    if sent:
+        print(f"[HITL] Sent approval request to Telegram for {ioc_type.upper()} {indicator}")
+    return sent
 
 
 def _edit_telegram_decision(chat_id: str, message_id: int, original_text: str, suffix: str) -> None:
