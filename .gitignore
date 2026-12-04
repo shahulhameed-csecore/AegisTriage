@@ -9,3 +9,4 @@ DASHBOARD_GUIDE.md
 __pycache__/
 *_GUIDE.md
 logs/
+benchmarks/tmp_checkpoint2/
