@@ -49,6 +49,7 @@ def init_db() -> None:
                     abuse_score INTEGER,
                     vt_malicious INTEGER,
                     action_taken TEXT,
+                    rule TEXT,
                     timestamp TEXT,
                     expires_at TEXT,
                     is_blocked INTEGER DEFAULT 0,
@@ -67,6 +68,7 @@ def init_db() -> None:
                     abuse_score INTEGER,
                     vt_malicious INTEGER,
                     action_taken TEXT,
+                    rule TEXT,
                     timestamp TEXT,
                     expires_at TEXT,
                     is_blocked INTEGER DEFAULT 0,
@@ -75,9 +77,9 @@ def init_db() -> None:
             """)
             cursor.execute("""
                 INSERT INTO incidents (
-                    ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, timestamp, expires_at, is_blocked
+                    ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, timestamp, expires_at, is_blocked
                 )
-                SELECT 'ip', ip, NULL, abuse_score, vt_malicious, action_taken, timestamp, NULL, 0
+                SELECT 'ip', ip, NULL, abuse_score, vt_malicious, action_taken, 'Manual / Generic Log', timestamp, NULL, 0
                 FROM incidents_old
             """)
             cursor.execute("DROP TABLE incidents_old")
@@ -85,6 +87,8 @@ def init_db() -> None:
 
         if "country" not in columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN country TEXT")
+        if "rule" not in columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN rule TEXT")
         if "expires_at" not in columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN expires_at TEXT")
         if "is_blocked" not in columns:
@@ -115,8 +119,9 @@ def save_incident(
     action_taken: str,
     ttl_hours: int = 24,
     country: str = "N/A",
+    rule: str = "Manual / Generic Log",
 ) -> None:
-    """Insert or update a triaged IOC incident in SQLite, recording country and TTL expiration."""
+    """Insert or update a triaged IOC incident in SQLite, recording rule, country, and TTL expiration."""
     now_utc = datetime.now(timezone.utc)
     now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -132,11 +137,11 @@ def save_incident(
         cursor.execute(
             """
             INSERT OR REPLACE INTO incidents (
-                ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, timestamp, expires_at, is_blocked
+                ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, timestamp, expires_at, is_blocked
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, now_str, expires_at, is_blocked),
+            (ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, now_str, expires_at, is_blocked),
         )
 
 
@@ -196,6 +201,30 @@ def update_incident_decision(
         )
 
 
+def get_incident_rowid(ioc_type: str, indicator: str) -> int | None:
+    """Return the SQLite `rowid` for an existing `(ioc_type, indicator)` record."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT rowid FROM incidents WHERE ioc_type = ? AND indicator = ?",
+            (ioc_type, indicator),
+        )
+        row = cursor.fetchone()
+        return int(row[0]) if row else None
+
+
+def get_incident_by_rowid(rowid: int) -> tuple[str, str] | None:
+    """Return `(ioc_type, indicator)` for a given SQLite `rowid`, or None if missing."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT ioc_type, indicator FROM incidents WHERE rowid = ?",
+            (rowid,),
+        )
+        row = cursor.fetchone()
+        return (row[0], row[1]) if row else None
+
+
 def get_last_telegram_offset() -> int:
     """Return the last processed Telegram `update_id` from `bot_state` (0 if unset)."""
     with sqlite3.connect(DB_NAME) as conn:
@@ -212,6 +241,26 @@ def set_last_telegram_offset(offset: int) -> None:
         cursor.execute(
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('telegram_offset', ?)",
             (str(offset),),
+        )
+
+
+def set_engine_heartbeat() -> None:
+    """Record the current UTC ISO timestamp as the live watch-engine heartbeat."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('engine_heartbeat', ?)",
+            (now_iso,),
+        )
+
+
+def clear_engine_heartbeat() -> None:
+    """Clear the watch-engine heartbeat when `--watch` shuts down cleanly."""
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('engine_heartbeat', '')",
         )
 
 

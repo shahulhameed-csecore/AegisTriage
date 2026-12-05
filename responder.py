@@ -1,5 +1,6 @@
 from collections import deque
 from datetime import datetime, timedelta, timezone
+import json
 import platform
 import subprocess
 import time
@@ -253,6 +254,14 @@ def send_approval_request(ioc_type: str, indicator: str, abuse_score: int, vt_ma
         return False
 
     button_text = "🛡️ Block" if ioc_type == "ip" else "🚨 Confirm Threat"
+    rowid = database.get_incident_rowid(ioc_type, indicator)
+    if rowid is not None:
+        approve_cb = f"approve:{rowid}"
+        ignore_cb = f"ignore:{rowid}"
+    else:
+        approve_cb = f"block:{ioc_type}:{indicator}"[:64]
+        ignore_cb = f"ignore:{ioc_type}:{indicator}"[:64]
+
     message = (
         f"⚠️ <b>Mini-SOAR Analyst Approval Required</b> ⚠️\n"
         f"<b>IOC Type:</b> {ioc_type.upper()}\n"
@@ -267,8 +276,8 @@ def send_approval_request(ioc_type: str, indicator: str, abuse_score: int, vt_ma
         "parse_mode": "HTML",
         "reply_markup": {
             "inline_keyboard": [[
-                {"text": button_text, "callback_data": f"block:{ioc_type}:{indicator}"},
-                {"text": "⏭️ Ignore", "callback_data": f"ignore:{ioc_type}:{indicator}"},
+                {"text": button_text, "callback_data": approve_cb},
+                {"text": "⏭️ Ignore", "callback_data": ignore_cb},
             ]]
         },
     }
@@ -304,7 +313,11 @@ def poll_telegram_approvals(dry_run: bool = True, ttl_hours: int = 24) -> None:
     try:
         response = requests.get(
             url,
-            params={"offset": last_offset + 1, "timeout": 1},
+            params={
+                "offset": last_offset + 1,
+                "timeout": 1,
+                "allowed_updates": json.dumps(["callback_query"]),
+            },
             timeout=10,
         )
         if response.status_code != 200:
@@ -340,10 +353,21 @@ def poll_telegram_approvals(dry_run: bool = True, ttl_hours: int = 24) -> None:
         except requests.exceptions.RequestException:
             pass
 
-        parts = callback_query.get("data", "").split(":", 2)
-        if len(parts) != 3:
+        raw_data = callback_query.get("data", "")
+        parts = raw_data.split(":", 2)
+        if len(parts) == 2 and parts[1].isdigit():
+            decision = "block" if parts[0] in ("approve", "block") else parts[0]
+            resolved = database.get_incident_by_rowid(int(parts[1]))
+            if not resolved:
+                print(f"[WARNING] Callback rowid={parts[1]} not found in database.")
+                continue
+            ioc_type, indicator = resolved
+        elif len(parts) == 3:
+            decision = "block" if parts[0] in ("approve", "block") else parts[0]
+            ioc_type, indicator = parts[1], parts[2]
+        else:
             continue
-        decision, ioc_type, indicator = parts
+
         message_id = msg.get("message_id")
         original_text = msg.get("text", "")
 
@@ -393,3 +417,6 @@ def poll_telegram_approvals(dry_run: bool = True, ttl_hours: int = 24) -> None:
                 _edit_telegram_decision(
                     chat_id, message_id, original_text, "\n\n⏭️ Decision: IGNORED by Analyst"
                 )
+
+
+poll_telegram_callbacks = poll_telegram_approvals
