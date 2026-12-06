@@ -1,0 +1,13 @@
+{"timestamp": "2026-12-04T17:50:01Z", "srcip": "192.168.1.50", "rule": "Internal Router Ping"}
+{"timestamp": "2026-12-04T17:50:02Z", "srcip": "10.0.0.15", "rule": "Internal DB Sync"}
+{"timestamp": "2026-12-04T17:50:03Z", "srcip": "8.8.8.8", "rule": "Outbound DNS Query"}
+{"timestamp": "2026-12-04T17:50:04Z", "srcip": "185.220.101.45", "rule": "SSH Brute Force Attempt"}
+{"timestamp": "2026-12-04T17:50:05Z", "srcip": "185.220.101.45", "rule": "SSH Brute Force Attempt (Repeat)"}
+{"timestamp": "2026-12-04T17:50:06Z", "url": "http://testsafebrowsing.appspot.com/s/malware.html", "rule": "Suspicious Outbound URL"}
+{"timestamp": "2026-12-04T17:50:07Z", "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f", "rule": "Endpoint FIM EICAR Detection"}
+{"timestamp": "2026-12-04T17:50:08Z", "srcip": "45.155.205.233", "rule": "Botnet Scan Wave 1"}
+{"timestamp": "2026-12-04T17:50:09Z", "srcip": "194.26.135.85", "rule": "Botnet Scan Wave 2"}
+{"timestamp": "2026-12-04T17:50:10Z", "srcip": "91.240.118.172", "rule": "Botnet Scan Wave 3"}
+{"timestamp": "2026-12-04T17:50:11Z", "srcip": "185.156.73.54", "rule": "Botnet Scan Wave 4"}
+{"timestamp": "2026-12-04T17:50:12Z", "srcip": "176.111.174.85", "rule": "Botnet Scan Wave 5"}
+{"timestamp": "2026-12-04T17:50:13Z", "srcip": "89.248.165.146", "rule": "Botnet Scan Wave 6"}

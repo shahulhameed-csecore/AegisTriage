@@ -4,6 +4,10 @@ from config import ABUSEIPDB_KEY, VIRUSTOTAL_KEY
 
 def _query_virustotal(endpoint: str, label: str) -> dict | None:
     """Query a VirusTotal v3 endpoint and return the `data` object, or None on error/404."""
+    if not VIRUSTOTAL_KEY:
+        print(f"[WARNING] VIRUSTOTAL_API_KEY not configured; skipping VirusTotal lookup for {label}.")
+        return None
+
     url = f"https://www.virustotal.com/api/v3/{endpoint}"
     headers = {"x-apikey": VIRUSTOTAL_KEY, "accept": "application/json"}
 
@@ -19,13 +23,17 @@ def _query_virustotal(endpoint: str, label: str) -> dict | None:
             return None
         print(f"VirusTotal unexpected status for {label}: {response.status_code}")
         return None
-    except requests.exceptions.RequestException as e:
-        print(f"VirusTotal network error for {label}: {e}")
+    except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
+        print(f"VirusTotal network/parse error for {label}: {e}")
         return None
 
 
 def check_abuseipdb(ip: str) -> dict:
     """Query AbuseIPDB v2 check endpoint for a public IPv4 address."""
+    if not ABUSEIPDB_KEY:
+        print(f"[WARNING] ABUSEIPDB_API_KEY not configured; skipping AbuseIPDB lookup for {ip}.")
+        return {"abuse_score": 0, "country": "Unknown"}
+
     url = "https://api.abuseipdb.com/api/v2/check"
     headers = {"Key": ABUSEIPDB_KEY, "Accept": "application/json"}
     params = {"ipAddress": ip, "maxAgeInDays": 90}
@@ -43,8 +51,8 @@ def check_abuseipdb(ip: str) -> dict:
             return {"abuse_score": 0, "country": "Unknown"}
         print(f"AbuseIPDB unexpected status: {response.status_code}")
         return {"abuse_score": 0, "country": "Unknown"}
-    except requests.exceptions.RequestException as e:
-        print(f"AbuseIPDB network error: {e}")
+    except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
+        print(f"AbuseIPDB network/parse error: {e}")
         return {"abuse_score": 0, "country": "Unknown"}
 
 

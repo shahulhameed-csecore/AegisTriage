@@ -125,7 +125,7 @@ def save_incident(
     now_utc = datetime.now(timezone.utc)
     now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S")
 
-    if ioc_type == "ip" and action_taken.startswith("BLOCKED"):
+    if ioc_type in ("ip", "domain") and action_taken.startswith("BLOCKED"):
         is_blocked = 1
         expires_at = (now_utc + timedelta(hours=ttl_hours)).isoformat()
     else:
@@ -163,8 +163,26 @@ def get_expired_blocks() -> list[str]:
         return [row[0] for row in cursor.fetchall()]
 
 
-def mark_ip_unblocked(ip: str) -> None:
-    """Mark a previously blocked IP as unblocked and clear its expiration timestamp."""
+def get_expired_containments() -> list[tuple[str, str]]:
+    """Return `(ioc_type, indicator)` pairs for all expired IP and domain blocks."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT ioc_type, indicator FROM incidents
+            WHERE ioc_type IN ('ip', 'domain')
+              AND is_blocked = 1
+              AND expires_at IS NOT NULL
+              AND expires_at <= ?
+            """,
+            (now_iso,),
+        )
+        return [(row[0], row[1]) for row in cursor.fetchall()]
+
+
+def mark_ioc_unblocked(ioc_type: str, indicator: str) -> None:
+    """Mark a previously blocked IP or domain as unblocked and clear its expiration timestamp."""
     with sqlite3.connect(DB_NAME) as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -173,10 +191,15 @@ def mark_ip_unblocked(ip: str) -> None:
             SET is_blocked = 0,
                 expires_at = NULL,
                 action_taken = action_taken || ' (EXPIRED - UNBLOCKED)'
-            WHERE ioc_type = 'ip' AND indicator = ?
+            WHERE ioc_type = ? AND indicator = ?
             """,
-            (ip,),
+            (ioc_type, indicator),
         )
+
+
+def mark_ip_unblocked(ip: str) -> None:
+    """Mark a previously blocked IP as unblocked and clear its expiration timestamp."""
+    mark_ioc_unblocked("ip", ip)
 
 
 def update_incident_decision(

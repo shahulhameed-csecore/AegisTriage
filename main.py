@@ -4,7 +4,7 @@ import json
 import os
 import time
 import parser as log_parser  # Renamed to avoid clashing with argparse's 'parser' variable
-from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR
+from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR, QUARANTINE_DIR
 import archiver
 import database
 import enricher
@@ -113,13 +113,13 @@ def write_hot_stream_log(record: dict) -> str:
 
 
 def cleanup_expired_blocks(dry_run: bool) -> None:
-    """Unblock any IPs whose firewall block TTL has expired and update SQLite."""
-    expired_ips = database.get_expired_blocks()
-    for ip in expired_ips:
-        print(f"[TTL] Block expired for {ip}. Removing firewall rule...")
-        if responder.unblock_ip(ip, dry_run=dry_run):
-            database.mark_ip_unblocked(ip)
-            responder.send_unblock_alert(ip, dry_run=dry_run)
+    """Release any expired IP or domain blocks and update SQLite."""
+    expired_items = database.get_expired_containments()
+    for ioc_type, indicator in expired_items:
+        print(f"[TTL] Block expired for {ioc_type.upper()} {indicator}. Releasing containment...")
+        if responder.release_ioc(ioc_type, indicator, dry_run=dry_run):
+            database.mark_ioc_unblocked(ioc_type, indicator)
+            responder.send_unblock_alert(indicator, dry_run=dry_run)
 
 
 def process_ioc(
@@ -128,6 +128,7 @@ def process_ioc(
     dry_run: bool,
     ttl_hours: int = 24,
     rule: str = "Manual / Generic Log",
+    metadata: dict | None = None,
 ) -> None:
     """Deduplicate, enrich, evaluate risk, respond, and persist a single IOC."""
     if database.is_ioc_checked(ioc_type, indicator):
@@ -140,18 +141,27 @@ def process_ioc(
     vt_malicious = report["vt_malicious"]
     country = report.get("country", "N/A")
     rule_text = report.get("rule") or rule
+    meta = metadata or {}
 
     if abuse_score >= 75 or vt_malicious >= 3:
-        if ioc_type == "ip":
-            success = responder.block_ip(indicator, dry_run=dry_run)
-            if dry_run:
+        success = responder.contain_ioc(
+            ioc_type,
+            indicator,
+            ttl_seconds=ttl_hours * 3600,
+            dry_run=dry_run,
+            file_path=meta.get("file_path"),
+            source_ip=meta.get("source_ip"),
+            source_domain=meta.get("source_domain"),
+        )
+        if ioc_type in ("ip", "domain"):
+            if dry_run and success:
                 action = "BLOCKED (DRY-RUN)"
             elif success:
                 action = "BLOCKED"
             else:
                 action = "BLOCK_FAILED"
         else:
-            action = responder.flag_non_ip_containment(ioc_type, indicator, dry_run=dry_run)
+            action = "BLOCKED (QUARANTINED)" if success else "CRITICAL / MALICIOUS (EDR_QUARANTINE)"
         database.save_incident(
             ioc_type,
             indicator,
@@ -214,11 +224,12 @@ def _triage_extracted_iocs(
     dry_run: bool,
     ttl_hours: int = 24,
     rule: str = "Manual / Generic Log",
+    metadata: dict | None = None,
 ) -> None:
     """Dispatch all extracted IPs, SHA-256 hashes, and domains to `process_ioc`."""
     for ioc_type, key in (("ip", "ips"), ("hash", "hashes"), ("domain", "domains")):
         for indicator in iocs.get(key, []):
-            process_ioc(ioc_type, indicator, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule)
+            process_ioc(ioc_type, indicator, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule, metadata=metadata)
 
 
 def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int = 24) -> None:
@@ -239,7 +250,10 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
             if line is not None:
                 iocs = log_parser.extract_iocs_from_text(line)
                 rule_desc = _extract_rule_description(line)
-                _triage_extracted_iocs(iocs, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule_desc)
+                metadata = log_parser.extract_event_metadata(line)
+                _triage_extracted_iocs(
+                    iocs, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule_desc, metadata=metadata
+                )
 
             now = time.time()
             if now - last_approval_poll >= APPROVAL_POLL_INTERVAL_SECONDS:
@@ -270,6 +284,7 @@ def run_pipeline():
     args = parse_arguments()
     os.makedirs(HOT_LOG_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_LOG_DIR, exist_ok=True)
+    os.makedirs(QUARANTINE_DIR, exist_ok=True)
     database.init_db()
 
     if args.run_maintenance:
@@ -298,7 +313,10 @@ def run_pipeline():
     for line in lines:
         iocs = log_parser.extract_iocs_from_text(line)
         rule_desc = _extract_rule_description(line)
-        _triage_extracted_iocs(iocs, dry_run=args.dry_run, ttl_hours=args.ttl, rule=rule_desc)
+        metadata = log_parser.extract_event_metadata(line)
+        _triage_extracted_iocs(
+            iocs, dry_run=args.dry_run, ttl_hours=args.ttl, rule=rule_desc, metadata=metadata
+        )
 
     responder.poll_telegram_approvals(dry_run=args.dry_run, ttl_hours=args.ttl)
     responder.flush_rate_limit_summary(force=True)

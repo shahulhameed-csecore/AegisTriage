@@ -1,4 +1,5 @@
 import ipaddress
+import json
 import re
 from urllib.parse import urlparse
 
@@ -107,6 +108,8 @@ def extract_domains_from_text(text: str) -> list[str]:
 
 def extract_iocs_from_text(text: str) -> dict[str, list[str]]:
     """Extract all supported IOC types (IPs, SHA-256 hashes, domains) from raw text."""
+    if not text or not isinstance(text, str):
+        return {"ips": [], "hashes": [], "domains": []}
     return {
         "ips": extract_public_ips_from_text(text),
         "hashes": extract_sha256_hashes_from_text(text),
@@ -126,3 +129,71 @@ def parse_log_file_iocs(filepath: str) -> dict[str, list[str]]:
     with open(filepath, "r", encoding="utf-8", errors="ignore") as file:
         log_data = file.read()
     return extract_iocs_from_text(log_data)
+
+
+def normalize_ioc_type(ioc_type: str) -> str:
+    """Normalize an IOC type string to `'IP'`, `'DOMAIN'`, or `'HASH'`."""
+    norm = str(ioc_type or "").strip().upper()
+    if norm in ("IP", "IPV4", "IPV6"):
+        return "IP"
+    if norm in ("DOMAIN", "URL", "HOSTNAME"):
+        return "DOMAIN"
+    if norm in ("HASH", "MD5", "SHA1", "SHA256"):
+        return "HASH"
+    return norm
+
+
+def extract_event_metadata(raw_line: str) -> dict[str, str | None]:
+    """Extract optional `file_path`, `source_ip`, and `source_domain` from a log line."""
+    file_path: str | None = None
+    source_ip: str | None = None
+    source_domain: str | None = None
+
+    if not raw_line or not isinstance(raw_line, str):
+        return {"file_path": None, "source_ip": None, "source_domain": None}
+
+    try:
+        obj = json.loads(raw_line)
+    except (ValueError, TypeError):
+        obj = None
+
+    if isinstance(obj, dict):
+        syscheck = obj.get("syscheck") if isinstance(obj.get("syscheck"), dict) else {}
+        data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+
+        for candidate in (
+            syscheck.get("path"),
+            data.get("file_path"),
+            data.get("path"),
+            obj.get("file_path"),
+        ):
+            if isinstance(candidate, str) and candidate.strip():
+                file_path = candidate.strip()
+                break
+
+        for ip_cand in (data.get("srcip"), obj.get("source_ip")):
+            if isinstance(ip_cand, str) and is_public_routable_ip(ip_cand):
+                source_ip = ip_cand.strip()
+                break
+
+        for dom_cand in (obj.get("source_domain"), data.get("url"), obj.get("url")):
+            if isinstance(dom_cand, str) and dom_cand.strip():
+                domains = extract_domains_from_text(dom_cand)
+                if domains:
+                    source_domain = domains[0]
+                    break
+
+    if not source_ip:
+        ips = extract_public_ips_from_text(raw_line)
+        if ips:
+            source_ip = ips[0]
+    if not source_domain:
+        domains = extract_domains_from_text(raw_line)
+        if domains:
+            source_domain = domains[0]
+
+    return {
+        "file_path": file_path,
+        "source_ip": source_ip,
+        "source_domain": source_domain,
+    }

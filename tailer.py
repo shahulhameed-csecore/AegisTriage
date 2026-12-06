@@ -30,10 +30,14 @@ def tail_log_file(filepath: str, interval: float = 1.0, yield_idle: bool = False
             last_pos = 0
 
         if current_size > last_pos:
-            with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
-                f.seek(last_pos)
-                new_lines = f.readlines()
-                last_pos = f.tell()
+            try:
+                with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+                    f.seek(last_pos)
+                    new_lines = f.readlines()
+                    last_pos = f.tell()
+            except (FileNotFoundError, PermissionError, OSError):
+                time.sleep(interval)
+                continue
 
             for line in new_lines:
                 yield line
