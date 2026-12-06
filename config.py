@@ -30,7 +30,7 @@ CONTAINMENT_MODES = [
 # Wazuh Manager REST API Active Response Settings
 WAZUH_API_URL = os.getenv("WAZUH_API_URL", "").rstrip("/")
 WAZUH_API_USER = os.getenv("WAZUH_API_USER", "")
-WAZUH_API_PASSWORD = os.getenv("WAZUH_API_PASSWORD", "")
+WAZUH_API_PASSWORD = os.getenv("WAZUH_API_PASSWORD") or os.getenv("WAZUH_API_PASS", "")
 WAZUH_VERIFY_SSL = os.getenv("WAZUH_VERIFY_SSL", "False").strip().lower() in ("true", "1", "yes")
 WAZUH_AR_COMMAND = os.getenv("WAZUH_AR_COMMAND", "firewall-drop")
 WAZUH_AGENTS_LIST = os.getenv("WAZUH_AGENTS_LIST", "all")
@@ -49,3 +49,26 @@ _DEFAULT_HOSTS_FILE = (
 HOSTS_FILE_PATH = os.getenv("HOSTS_FILE_PATH", _DEFAULT_HOSTS_FILE)
 ENABLE_DOMAIN_SINKHOLE = os.getenv("ENABLE_DOMAIN_SINKHOLE", "True").strip().lower() in ("true", "1", "yes")
 ENABLE_FILE_QUARANTINE = os.getenv("ENABLE_FILE_QUARANTINE", "True").strip().lower() in ("true", "1", "yes")
+
+# Offline Threat Feeds Settings
+THREAT_FEEDS_DIR = os.getenv("THREAT_FEEDS_DIR", os.path.join(BASE_DIR, "feeds"))
+_DEFAULT_FEED_URLS = (
+    "https://www.spamhaus.org/drop/drop.txt,"
+    "https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt"
+)
+THREAT_FEED_URLS = [
+    u.strip()
+    for u in os.getenv("THREAT_FEED_URLS", _DEFAULT_FEED_URLS).split(",")
+    if u.strip()
+]
+
+# Database, Allowlist & Hosts Tag Compatibility
+DB_PATH = os.getenv("DB_PATH", "soar.db")
+WHITELIST_FILE = os.getenv("WHITELIST_FILE", os.path.join(BASE_DIR, "whitelist.json"))
+HOSTS_BLOCK_TAG = "# AEGISTRIAGE-BLOCK"
+
+# Dashboard Authentication & Role-Based Access Control (RBAC)
+DASHBOARD_ADMIN_USER = os.getenv("DASHBOARD_ADMIN_USER", "admin")
+DASHBOARD_ADMIN_PASS = os.getenv("DASHBOARD_ADMIN_PASS", "admin123")
+DASHBOARD_VIEWER_USER = os.getenv("DASHBOARD_VIEWER_USER", "viewer")
+DASHBOARD_VIEWER_PASS = os.getenv("DASHBOARD_VIEWER_PASS", "viewer123")

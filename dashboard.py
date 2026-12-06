@@ -1,18 +1,30 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
+import io
 import json
 import os
 import sqlite3
 import pandas as pd
 import streamlit as st
+import zstandard as zstd
 
-from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR
+import archiver
+from config import (
+    ARCHIVE_LOG_DIR,
+    DASHBOARD_ADMIN_PASS,
+    DASHBOARD_ADMIN_USER,
+    DASHBOARD_VIEWER_PASS,
+    DASHBOARD_VIEWER_USER,
+    HOT_LOG_DIR,
+)
 import database
 import responder
 
 DB_PATH = "soar.db"
 
 st.set_page_config(
-    page_title="Mini-SOAR Threat Triage",
+    page_title="AegisTriage Threat Triage",
     layout="wide",
 )
 
@@ -92,6 +104,11 @@ def load_incidents() -> pd.DataFrame:
                 if "rule" in existing_cols
                 else "'Manual / Generic Log' AS rule"
             )
+            actor_expr = (
+                "COALESCE(NULLIF(TRIM(actor), ''), 'AUTO_ENGINE') AS actor"
+                if "actor" in existing_cols
+                else "'AUTO_ENGINE' AS actor"
+            )
             expires_expr = "expires_at" if "expires_at" in existing_cols else "NULL AS expires_at"
             blocked_expr = "COALESCE(is_blocked, 0) AS is_blocked" if "is_blocked" in existing_cols else "0 AS is_blocked"
             query = f"""
@@ -103,6 +120,7 @@ def load_incidents() -> pd.DataFrame:
                     COALESCE(vt_malicious, 0) AS vt_malicious,
                     action_taken,
                     {rule_expr},
+                    {actor_expr},
                     timestamp,
                     {expires_expr},
                     {blocked_expr}
@@ -147,10 +165,18 @@ def apply_filters(df: pd.DataFrame, ioc_filter: str, status_filter: str, search_
     return filtered
 
 
-def _handle_ui_approval(ioc_type: str, indicator: str, approve: bool, dry_run: bool) -> None:
+def _handle_ui_approval(
+    ioc_type: str,
+    indicator: str,
+    approve: bool,
+    dry_run: bool,
+    username: str = "admin",
+    role: str = "admin",
+) -> None:
     """Apply an analyst's Approve or Ignore click directly from the web dashboard."""
     orig_db = database.DB_NAME
     database.DB_NAME = DB_PATH
+    actor_tag = f"DASHBOARD:{username}"
     try:
         norm_type = ioc_type.strip().lower()
         if approve:
@@ -159,47 +185,59 @@ def _handle_ui_approval(ioc_type: str, indicator: str, approve: bool, dry_run: b
                 if dry_run or success:
                     expires_at = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
                     database.update_incident_decision(
-                        norm_type, indicator, "BLOCKED (ANALYST APPROVED)", is_blocked=1, expires_at=expires_at
+                        norm_type, indicator, "BLOCKED (ANALYST APPROVED)", is_blocked=1, expires_at=expires_at, actor=actor_tag
                     )
+                    database.log_analyst_action(username, role, "APPROVE_BLOCK", indicator, f"dry_run={dry_run}")
                 else:
                     database.update_incident_decision(
-                        norm_type, indicator, "BLOCK_FAILED (ANALYST APPROVED)", is_blocked=0, expires_at=None
+                        norm_type, indicator, "BLOCK_FAILED (ANALYST APPROVED)", is_blocked=0, expires_at=None, actor=actor_tag
                     )
+                    database.log_analyst_action(username, role, "APPROVE_BLOCK_FAILED", indicator, f"dry_run={dry_run}")
             else:
-                responder.flag_non_ip_containment(norm_type, indicator, dry_run=dry_run)
+                responder.contain_ioc(norm_type, indicator, dry_run=dry_run)
                 database.update_incident_decision(
-                    norm_type, indicator, "CRITICAL (ANALYST APPROVED)", is_blocked=0, expires_at=None
+                    norm_type, indicator, "CRITICAL (ANALYST APPROVED)", is_blocked=0, expires_at=None, actor=actor_tag
                 )
+                database.log_analyst_action(username, role, "APPROVE_CONTAIN", indicator, f"type={norm_type}, dry_run={dry_run}")
         else:
             database.update_incident_decision(
-                norm_type, indicator, "IGNORED (ANALYST)", is_blocked=0, expires_at=None
+                norm_type, indicator, "IGNORED (ANALYST)", is_blocked=0, expires_at=None, actor=actor_tag
             )
+            database.log_analyst_action(username, role, "IGNORE", indicator, f"type={norm_type}")
     finally:
         database.DB_NAME = orig_db
 
 
-def unblock_ip_from_ui(ip: str, dry_run: bool) -> bool:
+def unblock_ip_from_ui(
+    ip: str,
+    dry_run: bool,
+    username: str = "admin",
+    role: str = "admin",
+) -> bool:
     """Unblock an active blocked IP from the dashboard and mark it `UNBLOCKED (ANALYST)`."""
     orig_db = database.DB_NAME
     database.DB_NAME = DB_PATH
+    actor_tag = f"DASHBOARD:{username}"
     try:
         success = responder.unblock_ip(ip, dry_run=dry_run)
         if dry_run or success:
             database.update_incident_decision(
-                "ip", ip, "UNBLOCKED (ANALYST)", is_blocked=0, expires_at=None
+                "ip", ip, "UNBLOCKED (ANALYST)", is_blocked=0, expires_at=None, actor=actor_tag
             )
+            database.log_analyst_action(username, role, "UNBLOCK_IP", ip, f"dry_run={dry_run}")
             return True
         return False
     finally:
         database.DB_NAME = orig_db
 
 
-def _render_pending_queue(df: pd.DataFrame, dry_run: bool) -> None:
+def _render_pending_queue(df: pd.DataFrame, dry_run: bool, is_admin: bool, username: str, role: str) -> None:
     """Show interactive one-click Approve/Ignore controls for PENDING_APPROVAL rows."""
     pending = df[df["action_taken"].str.upper() == "PENDING_APPROVAL"]
     if pending.empty:
         return
 
+    tip = None if is_admin else "Admin role required"
     with st.expander(f"Pending Review Queue ({len(pending)} awaiting analyst decision)", expanded=True):
         for idx, row in pending.iterrows():
             c_info, c_approve, c_ignore = st.columns([5, 1.5, 1.2])
@@ -210,16 +248,28 @@ def _render_pending_queue(df: pd.DataFrame, dry_run: bool) -> None:
                     f"VT: **{int(row['vt_malicious'])}** ({row['formatted_time']} UTC)"
                 )
             approve_label = "Approve & Block" if row["type_label"] == "IP" else "Confirm Threat"
-            if c_approve.button(approve_label, key=f"approve_{idx}_{row['indicator']}", type="primary"):
-                _handle_ui_approval(row["ioc_type"], row["indicator"], approve=True, dry_run=dry_run)
+            if c_approve.button(
+                approve_label,
+                key=f"approve_{idx}_{row['indicator']}",
+                type="primary",
+                disabled=not is_admin,
+                help=tip,
+            ):
+                _handle_ui_approval(row["ioc_type"], row["indicator"], approve=True, dry_run=dry_run, username=username, role=role)
                 st.rerun()
-            if c_ignore.button("Ignore", key=f"ignore_{idx}_{row['indicator']}"):
-                _handle_ui_approval(row["ioc_type"], row["indicator"], approve=False, dry_run=dry_run)
+            if c_ignore.button(
+                "Ignore",
+                key=f"ignore_{idx}_{row['indicator']}",
+                disabled=not is_admin,
+                help=tip,
+            ):
+                _handle_ui_approval(row["ioc_type"], row["indicator"], approve=False, dry_run=dry_run, username=username, role=role)
                 st.rerun()
 
 
-def _render_override_expander(df: pd.DataFrame, dry_run: bool) -> None:
+def _render_override_expander(df: pd.DataFrame, dry_run: bool, is_admin: bool, username: str, role: str) -> None:
     """Render the Analyst Containment Override expander to reverse active IP blocks."""
+    tip = None if is_admin else "Admin role required"
     blocked_ips = df[
         (df["type_label"] == "IP")
         & (
@@ -238,16 +288,249 @@ def _render_override_expander(df: pd.DataFrame, dry_run: bool) -> None:
         options = blocked_ips["indicator"].tolist()
         c_sel, c_btn = st.columns([4, 1.5])
         selected_ip = c_sel.selectbox("Select blocked indicator to unblock", options=options, key="override_ip_select")
-        if c_btn.button("Unblock & Mark Safe", key="override_unblock_btn", type="secondary"):
-            if unblock_ip_from_ui(selected_ip, dry_run=dry_run):
+        if c_btn.button(
+            "Unblock & Mark Safe",
+            key="override_unblock_btn",
+            type="secondary",
+            disabled=not is_admin,
+            help=tip,
+        ):
+            if unblock_ip_from_ui(selected_ip, dry_run=dry_run, username=username, role=role):
                 st.success(f"Unblocked {selected_ip} and marked as UNBLOCKED (ANALYST).")
                 st.rerun()
             else:
                 st.error(f"Failed to remove OS firewall rule for {selected_ip}.")
 
 
-def _render_system_health_tab() -> None:
-    """Display SQLite size, hot JSONL file counts, and Zstd archive/manifest health."""
+def _compute_file_sha256(filepath: str) -> str:
+    """Compute hex SHA-256 digest of a file in 64 KB chunks."""
+    digest = hashlib.sha256()
+    with open(filepath, "rb") as fh:
+        while chunk := fh.read(65536):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _find_manifest_sha256(archive_dir: str, archive_filename: str) -> str | None:
+    """Look up expected SHA-256 for `archive_filename` in `manifest*.json` files."""
+    if not os.path.exists(archive_dir):
+        return None
+    candidates = sorted(
+        f for f in os.listdir(archive_dir)
+        if (f == "manifest.json" or (f.startswith("manifest_") and f.endswith(".json")))
+    )
+    for mf in candidates:
+        mf_path = os.path.join(archive_dir, mf)
+        try:
+            with open(mf_path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, json.JSONDecodeError):
+            continue
+        archives = data.get("archives", {})
+        if isinstance(archives, dict):
+            for entry in archives.values():
+                if isinstance(entry, dict) and entry.get("filename") == archive_filename:
+                    sha = entry.get("sha256")
+                    return str(sha).strip().lower() if sha else None
+    return None
+
+
+def _stream_zst_preview(zst_path: str, max_rows: int) -> tuple[list[dict], int, int]:
+    """Stream-decompress up to `max_rows` JSONL records read-only in memory."""
+    records: list[dict] = []
+    total_lines = 0
+    uncompressed_bytes = 0
+    dctx = zstd.ZstdDecompressor()
+
+    with open(zst_path, "rb") as fh:
+        with dctx.stream_reader(fh) as reader:
+            text_stream = io.TextIOWrapper(reader, encoding="utf-8", errors="ignore")
+            for raw_line in text_stream:
+                stripped = raw_line.strip()
+                if not stripped:
+                    continue
+                total_lines += 1
+                uncompressed_bytes += len(raw_line.encode("utf-8", errors="ignore"))
+                if len(records) < max_rows:
+                    try:
+                        parsed = json.loads(stripped)
+                        if isinstance(parsed, dict):
+                            records.append(parsed)
+                        else:
+                            records.append({"raw_line": stripped})
+                    except json.JSONDecodeError:
+                        records.append({"raw_line": stripped})
+
+    return records, total_lines, uncompressed_bytes
+
+
+def _decompress_zst_bytes(zst_path: str) -> bytes:
+    """Stream-decompress a `.jsonl.zst` file to UTF-8 bytes in memory."""
+    dctx = zstd.ZstdDecompressor()
+    buf = io.BytesIO()
+    with open(zst_path, "rb") as fh:
+        with dctx.stream_reader(fh) as reader:
+            while chunk := reader.read(65536):
+                buf.write(chunk)
+    return buf.getvalue()
+
+
+def _log_audit_safe(username: str, role: str, action: str, indicator: str, details: str) -> None:
+    """Record an analyst audit action against `DB_PATH` without mutating global `DB_NAME`."""
+    orig_db = database.DB_NAME
+    database.DB_NAME = DB_PATH
+    try:
+        database.init_db()
+        database.log_analyst_action(username, role, action, indicator, details)
+    finally:
+        database.DB_NAME = orig_db
+
+
+def _render_cold_archive_inspector(is_admin: bool, username: str, role: str) -> None:
+    """Render the icon-driven Cold Archive Inspector for `.jsonl.zst` bundles."""
+    st.subheader("Cold Archive Inspector")
+
+    zst_entries: list[tuple[str, float, int]] = []
+    if os.path.exists(ARCHIVE_LOG_DIR):
+        for fname in os.listdir(ARCHIVE_LOG_DIR):
+            if fname.endswith(".jsonl.zst"):
+                fpath = os.path.join(ARCHIVE_LOG_DIR, fname)
+                if os.path.isfile(fpath):
+                    zst_entries.append((fname, os.path.getmtime(fpath), os.path.getsize(fpath)))
+
+    zst_entries.sort(key=lambda item: (item[1], item[0]), reverse=True)
+
+    if not zst_entries:
+        st.info(
+            "No compressed `.jsonl.zst` archives exist yet in `logs/archive/`. "
+            "Daily log rotation (after `HOT_RETENTION_DAYS`, default 7 days) or `main.py --run-maintenance` will create them."
+        )
+        return
+
+    label_to_file = {
+        f"{fname} ({round(size_b / 1024.0, 2)} KB)": fname
+        for fname, _, size_b in zst_entries
+    }
+    c_sel, c_rows = st.columns([3, 1])
+    selected_label = c_sel.selectbox(
+        "Select compressed archive",
+        options=list(label_to_file.keys()),
+        key="archive_inspector_select",
+    )
+    max_rows = int(
+        c_rows.number_input(
+            "Max preview rows",
+            min_value=10,
+            max_value=500,
+            value=100,
+            step=50,
+            key="archive_inspector_max_rows",
+        )
+    )
+    selected_file = label_to_file[selected_label]
+
+    inspect_clicked = st.button(
+        "Inspect Compressed Archive",
+        icon=":material/folder_zip:",
+        type="primary",
+        use_container_width=False,
+        key="inspect_archive_btn",
+    )
+    if inspect_clicked:
+        st.session_state["inspected_archive_file"] = selected_file
+        if is_admin:
+            _log_audit_safe(username, role, "INSPECT_ARCHIVE", selected_file, f"max_rows={max_rows}")
+
+    active_file = st.session_state.get("inspected_archive_file")
+    if not active_file or active_file != selected_file:
+        return
+
+    zst_path = os.path.join(ARCHIVE_LOG_DIR, active_file)
+    if not os.path.exists(zst_path):
+        st.warning(f"Archive `{active_file}` is no longer present on disk.")
+        return
+
+    live_sha256 = _compute_file_sha256(zst_path)
+    expected_sha256 = _find_manifest_sha256(ARCHIVE_LOG_DIR, active_file)
+    if expected_sha256 is not None:
+        if hmac.compare_digest(live_sha256, expected_sha256):
+            st.success("SHA-256 Integrity Verified — Archive Untampered", icon=":material/verified_user:")
+        else:
+            st.error("Integrity Warning — Hash Mismatch", icon=":material/gpp_bad:")
+    else:
+        st.info(f"No manifest checksum found for `{active_file}` (SHA-256: `{live_sha256[:16]}...`).")
+
+    try:
+        records, total_lines, uncompressed_bytes = _stream_zst_preview(zst_path, max_rows=max_rows)
+    except (OSError, zstd.ZstdError) as e:
+        st.error(f"Failed to stream-decompress `{active_file}`: {e}")
+        return
+
+    compressed_bytes = os.path.getsize(zst_path)
+    compressed_kb = round(compressed_bytes / 1024.0, 2)
+    uncompressed_kb = round(uncompressed_bytes / 1024.0, 2)
+    savings_pct = (
+        round((1.0 - (compressed_bytes / uncompressed_bytes)) * 100.0, 1)
+        if uncompressed_bytes > 0
+        else 0.0
+    )
+
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Compressed Size", f"{compressed_kb} KB")
+    s2.metric("Uncompressed Stream Size", f"{uncompressed_kb} KB")
+    s3.metric("Compression Savings", f"{savings_pct}%", delta=f"{len(records)}/{total_lines} rows shown")
+
+    preview_query = st.text_input(
+        "Filter decompressed logs",
+        placeholder="Filter decompressed logs by IP, domain, or rule...",
+        icon=":material/search:",
+        key="archive_preview_search",
+    )
+
+    if not records:
+        st.info("Archive is empty.")
+    else:
+        preview_df = pd.DataFrame(records)
+        if preview_query and preview_query.strip():
+            q = preview_query.strip().lower()
+            row_text = preview_df.astype(str).agg(" ".join, axis=1).str.lower()
+            preview_df = preview_df[row_text.str.contains(q, na=False, regex=False)]
+        st.dataframe(preview_df, hide_index=True, use_container_width=True)
+
+    admin_tip = None if is_admin else "Admin role required"
+    decompressed_name = active_file[:-4] if active_file.endswith(".zst") else f"{active_file}.jsonl"
+    decompressed_bytes = _decompress_zst_bytes(zst_path) if is_admin else b""
+    with open(zst_path, "rb") as raw_fh:
+        raw_zst_bytes = raw_fh.read() if is_admin else b""
+
+    d1, d2 = st.columns(2)
+    if d1.download_button(
+        "Download Decompressed .jsonl",
+        data=decompressed_bytes,
+        file_name=decompressed_name,
+        mime="application/x-ndjson",
+        icon=":material/description:",
+        disabled=not is_admin,
+        help=admin_tip,
+        key="download_decompressed_jsonl_btn",
+    ):
+        _log_audit_safe(username, role, "DOWNLOAD_ARCHIVE", active_file, f"format=jsonl, size={len(decompressed_bytes)}")
+
+    if d2.download_button(
+        "Download Raw .zst Archive",
+        data=raw_zst_bytes,
+        file_name=active_file,
+        mime="application/zstd",
+        icon=":material/download:",
+        disabled=not is_admin,
+        help=admin_tip,
+        key="download_raw_zst_btn",
+    ):
+        _log_audit_safe(username, role, "DOWNLOAD_ARCHIVE", active_file, f"format=zst, size={len(raw_zst_bytes)}")
+
+
+def _render_system_health_tab(is_admin: bool, username: str, role: str) -> None:
+    """Display SQLite size, hot/archive counts, maintenance button, and Analyst Audit Trail."""
     st.subheader("Storage & retention status")
     db_kb = round(os.path.getsize(DB_PATH) / 1024.0, 2) if os.path.exists(DB_PATH) else 0.0
 
@@ -273,6 +556,21 @@ def _render_system_health_tab() -> None:
     m3.metric("Compressed .zst Bundles", len(archive_files))
     m4.metric("Weekly Manifests", len(manifest_files))
 
+    if st.button(
+        "Run Maintenance Now",
+        key="run_maint_btn",
+        disabled=not is_admin,
+        help=None if is_admin else "Admin role required",
+    ):
+        summary = archiver.run_maintenance_cycle(db_path=DB_PATH)
+        orig_db = database.DB_NAME
+        database.DB_NAME = DB_PATH
+        try:
+            database.log_analyst_action(username, role, "RUN_MAINTENANCE", "system", json.dumps(summary))
+        finally:
+            database.DB_NAME = orig_db
+        st.success(f"Maintenance complete: {summary}")
+
     if manifest_files:
         st.markdown("**Latest Weekly Manifests (SHA-256 Verified)**")
         manifest_rows = []
@@ -293,12 +591,45 @@ def _render_system_health_tab() -> None:
     else:
         st.info("No weekly .zst archives generated yet. Run `python main.py --run-maintenance` to archive logs older than 7 days.")
 
+    st.divider()
+    _render_cold_archive_inspector(is_admin=is_admin, username=username, role=role)
+
+    st.divider()
+    st.subheader("Analyst Audit Trail")
+    audit_search = st.text_input("Filter audit log by user, action, or indicator", key="audit_search")
+    orig_db = database.DB_NAME
+    database.DB_NAME = DB_PATH
+    try:
+        database.init_db()
+        audit_rows = database.get_analyst_audit_logs(limit=100)
+    except sqlite3.Error:
+        audit_rows = []
+    finally:
+        database.DB_NAME = orig_db
+
+    if not audit_rows:
+        st.info("No analyst override actions recorded yet.")
+    else:
+        audit_df = pd.DataFrame(audit_rows)
+        if audit_search.strip():
+            q = audit_search.strip().lower()
+            mask = (
+                audit_df["analyst_user"].astype(str).str.lower().str.contains(q, na=False, regex=False)
+                | audit_df["action"].astype(str).str.lower().str.contains(q, na=False, regex=False)
+                | audit_df["indicator"].astype(str).str.lower().str.contains(q, na=False, regex=False)
+            )
+            audit_df = audit_df[mask]
+        st.dataframe(audit_df, hide_index=True, width="stretch")
+
 
 def _render_dashboard_body(
     ioc_filter: str,
     status_filter: str,
     search_query: str,
     dry_run_ui: bool,
+    is_admin: bool,
+    username: str,
+    role: str,
 ) -> None:
     """Render KPI cards, pending review queue, and 3-tab interactive console."""
     df = load_incidents()
@@ -320,7 +651,7 @@ def _render_dashboard_body(
     k3.metric("Pending Analyst Review", pending_review, delta="Awaiting decision")
     k4.metric("Monitored / Ignored", monitored_ignored, delta="Low-risk / cleared")
 
-    _render_pending_queue(filtered, dry_run=dry_run_ui)
+    _render_pending_queue(filtered, dry_run=dry_run_ui, is_admin=is_admin, username=username, role=role)
 
     tab_feed, tab_analytics, tab_health = st.tabs([
         "Live Incident Feed",
@@ -402,11 +733,11 @@ def _render_dashboard_body(
             st.download_button(
                 label="Export Filtered Incidents (CSV)",
                 data=csv_bytes,
-                file_name="mini_soar_incidents.csv",
+                file_name="aegistriage_incidents.csv",
                 mime="text/csv",
             )
 
-        _render_override_expander(df, dry_run=dry_run_ui)
+        _render_override_expander(df, dry_run=dry_run_ui, is_admin=is_admin, username=username, role=role)
 
     with tab_analytics:
         col_left, col_right = st.columns(2)
@@ -454,13 +785,56 @@ def _render_dashboard_body(
                 )
 
     with tab_health:
-        _render_system_health_tab()
+        _render_system_health_tab(is_admin=is_admin, username=username, role=role)
+
+
+def _authenticate_user(username: str, password: str) -> str | None:
+    """Constant-time credential check returning `'admin'`, `'viewer'`, or None."""
+    if hmac.compare_digest(username, DASHBOARD_ADMIN_USER) and hmac.compare_digest(password, DASHBOARD_ADMIN_PASS):
+        return "admin"
+    if hmac.compare_digest(username, DASHBOARD_VIEWER_USER) and hmac.compare_digest(password, DASHBOARD_VIEWER_PASS):
+        return "viewer"
+    return None
+
+
+def _render_login_gate() -> None:
+    """Render the dashboard login form until the user is authenticated."""
+    st.title("AegisTriage — Automated Threat Triage & Containment Engine")
+    st.caption("Sign in to access live threat telemetry, containment controls, and audit logs")
+
+    if DASHBOARD_ADMIN_PASS == "admin123":
+        st.warning("Default admin password is active. Set `DASHBOARD_ADMIN_PASS` in `.env` for production.")
+
+    with st.form("login_form"):
+        username = st.text_input("Username")
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Sign In", type="primary")
+        if submitted:
+            role = _authenticate_user(username.strip(), password)
+            if role:
+                st.session_state["authenticated"] = True
+                st.session_state["username"] = username.strip()
+                st.session_state["role"] = role
+                st.rerun()
+            else:
+                st.error("Invalid username or password.")
 
 
 def main() -> None:
-    """Render the page header, dynamic sidebar controls, and live dashboard fragment."""
-    st.title("Mini-SOAR Threat Triage")
+    """Render login gate or authenticated SOC console."""
+    if not st.session_state.get("authenticated", False):
+        _render_login_gate()
+        return
+
+    username = st.session_state.get("username", "viewer")
+    role = st.session_state.get("role", "viewer")
+    is_admin = role == "admin"
+
+    st.title("AegisTriage Threat Triage")
     st.caption("Real-time indicator enrichment, automated containment, and analyst approval console")
+
+    if is_admin and DASHBOARD_ADMIN_PASS == "admin123":
+        st.warning("Using default admin password. Update `DASHBOARD_ADMIN_PASS` in `.env`.")
 
     base_df = load_incidents()
     available_types = (
@@ -471,6 +845,14 @@ def main() -> None:
     type_options = ["All"] + available_types
 
     with st.sidebar:
+        st.info(f"Signed in as **{username}** (`{role}`)")
+        if st.button("Logout", key="logout_btn"):
+            st.session_state["authenticated"] = False
+            st.session_state["username"] = ""
+            st.session_state["role"] = ""
+            st.rerun()
+        st.divider()
+
         is_active, status_detail = load_engine_status()
         if is_active:
             st.success(f"Engine Status: Active ({status_detail})")
@@ -494,7 +876,7 @@ def main() -> None:
 
     @st.fragment(run_every="5s" if auto_refresh else None)
     def live_section() -> None:
-        _render_dashboard_body(ioc_filter, status_filter, search_query, dry_run_ui)
+        _render_dashboard_body(ioc_filter, status_filter, search_query, dry_run_ui, is_admin, username, role)
 
     live_section()
 

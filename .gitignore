@@ -10,4 +10,5 @@ __pycache__/
 *_GUIDE.md
 logs/
 quarantine/
+feeds/
 benchmarks/tmp_checkpoint2/

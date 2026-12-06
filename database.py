@@ -37,6 +37,17 @@ def init_db() -> None:
                 value TEXT
             )
         """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS analyst_audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                analyst_user TEXT NOT NULL,
+                role TEXT NOT NULL,
+                action TEXT NOT NULL,
+                indicator TEXT NOT NULL,
+                details TEXT
+            )
+        """)
         cursor.execute("PRAGMA table_info(incidents)")
         columns = [row[1] for row in cursor.fetchall()]
 
@@ -50,6 +61,7 @@ def init_db() -> None:
                     vt_malicious INTEGER,
                     action_taken TEXT,
                     rule TEXT,
+                    actor TEXT DEFAULT 'AUTO_ENGINE',
                     timestamp TEXT,
                     expires_at TEXT,
                     is_blocked INTEGER DEFAULT 0,
@@ -69,6 +81,7 @@ def init_db() -> None:
                     vt_malicious INTEGER,
                     action_taken TEXT,
                     rule TEXT,
+                    actor TEXT DEFAULT 'AUTO_ENGINE',
                     timestamp TEXT,
                     expires_at TEXT,
                     is_blocked INTEGER DEFAULT 0,
@@ -77,9 +90,9 @@ def init_db() -> None:
             """)
             cursor.execute("""
                 INSERT INTO incidents (
-                    ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, timestamp, expires_at, is_blocked
+                    ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, actor, timestamp, expires_at, is_blocked
                 )
-                SELECT 'ip', ip, NULL, abuse_score, vt_malicious, action_taken, 'Manual / Generic Log', timestamp, NULL, 0
+                SELECT 'ip', ip, NULL, abuse_score, vt_malicious, action_taken, 'Manual / Generic Log', 'AUTO_ENGINE', timestamp, NULL, 0
                 FROM incidents_old
             """)
             cursor.execute("DROP TABLE incidents_old")
@@ -89,6 +102,8 @@ def init_db() -> None:
             cursor.execute("ALTER TABLE incidents ADD COLUMN country TEXT")
         if "rule" not in columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN rule TEXT")
+        if "actor" not in columns:
+            cursor.execute("ALTER TABLE incidents ADD COLUMN actor TEXT DEFAULT 'AUTO_ENGINE'")
         if "expires_at" not in columns:
             cursor.execute("ALTER TABLE incidents ADD COLUMN expires_at TEXT")
         if "is_blocked" not in columns:
@@ -120,8 +135,9 @@ def save_incident(
     ttl_hours: int = 24,
     country: str = "N/A",
     rule: str = "Manual / Generic Log",
+    actor: str = "AUTO_ENGINE",
 ) -> None:
-    """Insert or update a triaged IOC incident in SQLite, recording rule, country, and TTL expiration."""
+    """Insert or update a triaged IOC incident in SQLite, recording rule, actor, country, and TTL."""
     now_utc = datetime.now(timezone.utc)
     now_str = now_utc.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -137,11 +153,11 @@ def save_incident(
         cursor.execute(
             """
             INSERT OR REPLACE INTO incidents (
-                ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, timestamp, expires_at, is_blocked
+                ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, actor, timestamp, expires_at, is_blocked
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, now_str, expires_at, is_blocked),
+            (ioc_type, indicator, country, abuse_score, vt_malicious, action_taken, rule, actor, now_str, expires_at, is_blocked),
         )
 
 
@@ -208,8 +224,9 @@ def update_incident_decision(
     action: str,
     is_blocked: int = 0,
     expires_at: str | None = None,
+    actor: str = "TELEGRAM_HITL",
 ) -> None:
-    """Update an incident's action, block flag, and expiration after an analyst decision."""
+    """Update an incident's action, actor, block flag, and expiration after an analyst decision."""
     with sqlite3.connect(DB_NAME) as conn:
         cursor = conn.cursor()
         cursor.execute(
@@ -217,10 +234,11 @@ def update_incident_decision(
             UPDATE incidents
             SET action_taken = ?,
                 is_blocked = ?,
-                expires_at = ?
+                expires_at = ?,
+                actor = ?
             WHERE ioc_type = ? AND indicator = ?
             """,
-            (action, is_blocked, expires_at, ioc_type, indicator),
+            (action, is_blocked, expires_at, actor, ioc_type, indicator),
         )
 
 
@@ -285,6 +303,43 @@ def clear_engine_heartbeat() -> None:
         cursor.execute(
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('engine_heartbeat', '')",
         )
+
+
+def log_analyst_action(
+    analyst_user: str,
+    role: str,
+    action: str,
+    indicator: str,
+    details: str = "",
+) -> None:
+    """Append an immutable analyst audit trail entry to `analyst_audit_log`."""
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO analyst_audit_log (timestamp, analyst_user, role, action, indicator, details)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (now_iso, analyst_user, role, action, indicator, details),
+        )
+
+
+def get_analyst_audit_logs(limit: int = 100) -> list[dict]:
+    """Return the most recent `limit` entries from `analyst_audit_log`."""
+    with sqlite3.connect(DB_NAME) as conn:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, timestamp, analyst_user, role, action, indicator, details
+            FROM analyst_audit_log
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (limit,),
+        )
+        return [dict(row) for row in cursor.fetchall()]
 
 
 def prune_expired_records(days: int = None) -> int:

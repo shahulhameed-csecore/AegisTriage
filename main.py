@@ -5,11 +5,14 @@ import os
 import time
 import parser as log_parser  # Renamed to avoid clashing with argparse's 'parser' variable
 from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR, QUARANTINE_DIR
+import allowlist
 import archiver
+import behavior
 import database
 import enricher
 import responder
 import tailer
+import threat_feeds
 
 ENRICHERS = {
     "ip": enricher.enrich_ip,
@@ -24,7 +27,7 @@ MAINTENANCE_INTERVAL_SECONDS = 86400
 
 def parse_arguments():
     """Parse command-line arguments for batch or real-time watch mode."""
-    cli = argparse.ArgumentParser(description="Mini-SOAR & IOC Threat Triage Pipeline")
+    cli = argparse.ArgumentParser(description="AegisTriage — Automated Threat Triage & Containment Engine")
     cli.add_argument("-f", "--file", default="sample_alerts.json", help="Path to log file to analyze")
     cli.add_argument("--dry-run", action="store_true", help="Simulate firewall blocks without modifying OS rules")
     cli.add_argument(
@@ -55,6 +58,11 @@ def parse_arguments():
         action="store_true",
         help="Compress expired hot logs, purge expired archives, prune SQLite, and exit",
     )
+    cli.add_argument(
+        "--sync-feeds",
+        action="store_true",
+        help="Download/refresh local offline threat feeds and exit",
+    )
     return cli.parse_args()
 
 
@@ -84,6 +92,29 @@ def _extract_rule_description(raw_line: str) -> str:
     return "Manual / Generic Log"
 
 
+def _build_behavior_event(raw_line: str, metadata: dict) -> dict:
+    """Build a normalized event dictionary for `behavior.behavior_engine.evaluate()`."""
+    event: dict = {
+        "source_ip": metadata.get("source_ip"),
+        "file_path": metadata.get("file_path"),
+    }
+    try:
+        obj = json.loads(raw_line)
+    except (ValueError, TypeError):
+        obj = None
+
+    if isinstance(obj, dict):
+        data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+        agent = obj.get("agent") if isinstance(obj.get("agent"), dict) else {}
+        event["rule"] = obj.get("rule")
+        event["syscheck"] = obj.get("syscheck")
+        event["dst_port"] = data.get("dstport") or data.get("dst_port") or obj.get("dst_port") or obj.get("dest_port")
+        event["host"] = agent.get("name") or obj.get("host") or "local-host"
+        if obj.get("event_type"):
+            event["event_type"] = obj["event_type"]
+    return event
+
+
 def write_hot_stream_log(record: dict) -> str:
     """Append a structured JSONL triage event to the daily normal or malicious hot stream."""
     now_utc = datetime.now(timezone.utc)
@@ -105,7 +136,7 @@ def write_hot_stream_log(record: dict) -> str:
         "country": record.get("country", "N/A"),
         "abuse_score": record.get("abuse_score", 0),
         "vt_malicious": record.get("vt_malicious", 0),
-        "rule": record.get("rule", "mini-soar-triage"),
+        "rule": record.get("rule", "aegistriage-triage"),
     }
     with open(filepath, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
@@ -129,11 +160,40 @@ def process_ioc(
     ttl_hours: int = 24,
     rule: str = "Manual / Generic Log",
     metadata: dict | None = None,
+    behavior_hit: dict | None = None,
 ) -> None:
-    """Deduplicate, enrich, evaluate risk, respond, and persist a single IOC."""
-    if database.is_ioc_checked(ioc_type, indicator):
-        print(f"[SKIP] {ioc_type.upper()} {indicator} already analyzed in database.")
+    """Deduplicate, allowlist-check, enrich, evaluate risk, respond, and persist a single IOC."""
+    is_protected, allow_reason = allowlist.is_allowlisted(indicator, ioc_type=ioc_type)
+    if is_protected:
+        print(f"[ALLOWLIST] Skipping {ioc_type.upper()} {indicator}: {allow_reason}")
+        if not database.is_ioc_checked(ioc_type, indicator):
+            action = "IGNORED (ALLOWLIST)"
+            database.save_incident(
+                ioc_type,
+                indicator,
+                0,
+                0,
+                action,
+                ttl_hours=ttl_hours,
+                country="LOCAL",
+                rule=f"{allow_reason} | {rule}",
+            )
+            write_hot_stream_log({
+                "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "indicator": indicator,
+                "type": ioc_type,
+                "verdict": action,
+                "country": "LOCAL",
+                "abuse_score": 0,
+                "vt_malicious": 0,
+                "rule": f"{allow_reason} | {rule}",
+            })
         return
+
+    if database.is_ioc_checked(ioc_type, indicator):
+        if not (behavior_hit and behavior_hit.get("indicator") == indicator):
+            print(f"[SKIP] {ioc_type.upper()} {indicator} already analyzed in database.")
+            return
 
     print(f"[INFO] Investigating new {ioc_type.upper()}: {indicator}...")
     report = ENRICHERS[ioc_type](indicator)
@@ -142,6 +202,15 @@ def process_ioc(
     country = report.get("country", "N/A")
     rule_text = report.get("rule") or rule
     meta = metadata or {}
+
+    if behavior_hit and behavior_hit.get("triggered"):
+        boost = int(behavior_hit.get("score_boost", 0))
+        if boost > abuse_score:
+            abuse_score = boost
+            report["abuse_score"] = boost
+        rule_text = f"{behavior_hit['rule_triggered']} | {rule_text}"
+        report["rule"] = rule_text
+        print(f"[BEHAVIOR] {behavior_hit['rule_triggered']} triggered for {indicator} (score boosted to {abuse_score}%).")
 
     if abuse_score >= 75 or vt_malicious >= 3:
         success = responder.contain_ioc(
@@ -225,11 +294,57 @@ def _triage_extracted_iocs(
     ttl_hours: int = 24,
     rule: str = "Manual / Generic Log",
     metadata: dict | None = None,
+    behavior_hit: dict | None = None,
 ) -> None:
     """Dispatch all extracted IPs, SHA-256 hashes, and domains to `process_ioc`."""
     for ioc_type, key in (("ip", "ips"), ("hash", "hashes"), ("domain", "domains")):
         for indicator in iocs.get(key, []):
-            process_ioc(ioc_type, indicator, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule, metadata=metadata)
+            process_ioc(
+                ioc_type,
+                indicator,
+                dry_run=dry_run,
+                ttl_hours=ttl_hours,
+                rule=rule,
+                metadata=metadata,
+                behavior_hit=behavior_hit,
+            )
+
+
+def _process_log_line(raw_line: str, dry_run: bool, ttl_hours: int) -> None:
+    """Parse IOCs, evaluate behavioral velocity, and triage a single log line."""
+    iocs = log_parser.extract_iocs_from_text(raw_line)
+    rule_desc = _extract_rule_description(raw_line)
+    metadata = log_parser.extract_event_metadata(raw_line)
+    behavior_hit = behavior.behavior_engine.evaluate(_build_behavior_event(raw_line, metadata))
+    _triage_extracted_iocs(
+        iocs,
+        dry_run=dry_run,
+        ttl_hours=ttl_hours,
+        rule=rule_desc,
+        metadata=metadata,
+        behavior_hit=behavior_hit,
+    )
+    if behavior_hit and behavior_hit.get("ioc_type") == "host":
+        host_ind = behavior_hit["indicator"]
+        database.save_incident(
+            "host",
+            host_ind,
+            behavior_hit["score_boost"],
+            0,
+            "CRITICAL / BEHAVIORAL",
+            ttl_hours=ttl_hours,
+            country="LOCAL",
+            rule=f"{behavior_hit['rule_triggered']} | {rule_desc}",
+        )
+        responder.send_alert(
+            {
+                "ioc_type": "domain",
+                "indicator": host_ind,
+                "vt_malicious": behavior_hit["count"],
+                "registrar": behavior_hit["rule_triggered"],
+            },
+            "CRITICAL / BEHAVIORAL",
+        )
 
 
 def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int = 24) -> None:
@@ -248,12 +363,7 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
     try:
         for line in tailer.tail_log_file(filepath, interval=interval, yield_idle=True):
             if line is not None:
-                iocs = log_parser.extract_iocs_from_text(line)
-                rule_desc = _extract_rule_description(line)
-                metadata = log_parser.extract_event_metadata(line)
-                _triage_extracted_iocs(
-                    iocs, dry_run=dry_run, ttl_hours=ttl_hours, rule=rule_desc, metadata=metadata
-                )
+                _process_log_line(line, dry_run=dry_run, ttl_hours=ttl_hours)
 
             now = time.time()
             if now - last_approval_poll >= APPROVAL_POLL_INTERVAL_SECONDS:
@@ -280,12 +390,18 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
 
 
 def run_pipeline():
-    """Run the Mini-SOAR pipeline in maintenance, approval-check, watch, or batch mode."""
+    """Run AegisTriage in feed-sync, maintenance, approval-check, watch, or batch mode."""
     args = parse_arguments()
     os.makedirs(HOT_LOG_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_LOG_DIR, exist_ok=True)
     os.makedirs(QUARANTINE_DIR, exist_ok=True)
+    threat_feeds.ensure_starter_feed()
     database.init_db()
+
+    if args.sync_feeds:
+        sync_res = threat_feeds.sync_threat_feeds(dry_run=args.dry_run)
+        print("Threat feed sync summary:", sync_res)
+        return
 
     if args.run_maintenance:
         summary = archiver.run_maintenance_cycle()
@@ -311,12 +427,7 @@ def run_pipeline():
         return
 
     for line in lines:
-        iocs = log_parser.extract_iocs_from_text(line)
-        rule_desc = _extract_rule_description(line)
-        metadata = log_parser.extract_event_metadata(line)
-        _triage_extracted_iocs(
-            iocs, dry_run=args.dry_run, ttl_hours=args.ttl, rule=rule_desc, metadata=metadata
-        )
+        _process_log_line(line, dry_run=args.dry_run, ttl_hours=args.ttl)
 
     responder.poll_telegram_approvals(dry_run=args.dry_run, ttl_hours=args.ttl)
     responder.flush_rate_limit_summary(force=True)

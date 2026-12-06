@@ -1,5 +1,6 @@
 import requests
 from config import ABUSEIPDB_KEY, VIRUSTOTAL_KEY
+import threat_feeds
 
 
 def _query_virustotal(endpoint: str, label: str) -> dict | None:
@@ -66,7 +67,21 @@ def check_virustotal(ip: str) -> int:
 
 
 def enrich_ip(ip: str) -> dict:
-    """Enrich an IPv4 address using AbuseIPDB and VirusTotal."""
+    """Enrich an IPv4 address via local offline threat feeds first, then AbuseIPDB + VirusTotal."""
+    feed_hit = threat_feeds.lookup(ip, ioc_type="ip")
+    if feed_hit:
+        print(f"[FEED-HIT] IP {ip} matched {feed_hit['source']} (API calls saved).")
+        return {
+            "ioc_type": "ip",
+            "indicator": ip,
+            "ip": ip,
+            "abuse_score": feed_hit["score"],
+            "country": "Feed",
+            "vt_malicious": 10,
+            "source": feed_hit["source"],
+            "api_calls_saved": True,
+        }
+
     abuse_data = check_abuseipdb(ip)
     vt_malicious = check_virustotal(ip)
     return {
@@ -76,11 +91,28 @@ def enrich_ip(ip: str) -> dict:
         "abuse_score": abuse_data["abuse_score"],
         "country": abuse_data["country"],
         "vt_malicious": vt_malicious,
+        "source": "external_api",
+        "api_calls_saved": False,
     }
 
 
 def enrich_hash(sha256: str) -> dict:
-    """Enrich a SHA-256 file hash using the VirusTotal files endpoint."""
+    """Enrich a SHA-256 hash via local offline threat feeds first, then VirusTotal."""
+    feed_hit = threat_feeds.lookup(sha256, ioc_type="hash")
+    if feed_hit:
+        print(f"[FEED-HIT] HASH {sha256} matched {feed_hit['source']} (API calls saved).")
+        return {
+            "ioc_type": "hash",
+            "indicator": sha256,
+            "country": "N/A",
+            "abuse_score": feed_hit["score"],
+            "vt_malicious": 10,
+            "vt_suspicious": 0,
+            "file_type": "Threat Feed Match",
+            "source": feed_hit["source"],
+            "api_calls_saved": True,
+        }
+
     data = _query_virustotal(f"files/{sha256}", sha256)
     attributes = data.get("attributes", {}) if data else {}
     stats = attributes.get("last_analysis_stats", {})
@@ -97,11 +129,29 @@ def enrich_hash(sha256: str) -> dict:
         "vt_malicious": stats.get("malicious", 0),
         "vt_suspicious": stats.get("suspicious", 0),
         "file_type": file_type,
+        "source": "external_api",
+        "api_calls_saved": False,
     }
 
 
 def enrich_domain(domain: str) -> dict:
-    """Enrich a domain name using the VirusTotal domains endpoint."""
+    """Enrich a domain via local offline threat feeds first, then VirusTotal."""
+    feed_hit = threat_feeds.lookup(domain, ioc_type="domain")
+    if feed_hit:
+        print(f"[FEED-HIT] DOMAIN {domain} matched {feed_hit['source']} (API calls saved).")
+        return {
+            "ioc_type": "domain",
+            "indicator": domain,
+            "country": "N/A",
+            "abuse_score": feed_hit["score"],
+            "vt_malicious": 10,
+            "vt_suspicious": 0,
+            "registrar": "Threat Feed Match",
+            "categories": {},
+            "source": feed_hit["source"],
+            "api_calls_saved": True,
+        }
+
     data = _query_virustotal(f"domains/{domain}", domain)
     attributes = data.get("attributes", {}) if data else {}
     stats = attributes.get("last_analysis_stats", {})
@@ -114,4 +164,6 @@ def enrich_domain(domain: str) -> dict:
         "vt_suspicious": stats.get("suspicious", 0),
         "registrar": attributes.get("registrar", "Unknown"),
         "categories": attributes.get("categories", {}),
+        "source": "external_api",
+        "api_calls_saved": False,
     }

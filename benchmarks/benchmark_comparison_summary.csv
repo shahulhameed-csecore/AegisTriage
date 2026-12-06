@@ -1,0 +1,12 @@
+Metric,Checkpoint 1: Baseline,Checkpoint 2: Optimized Storage & Rate-Limit,Checkpoint 3: Hardened v1.0
+Total Lines Processed,1000,1000,1000
+IOCs Passed to Enrichment,100,100,100
+Duplicate Cache Hits,450,450,450
+Total Runtime (ms),1015.93,1003.75,2621.55
+P95 Line Latency (ms),5.9157,5.651,8.4488
+Peak Heap RAM (MB),0.9146,1.0752,0.9664
+Throughput (events/sec),984.32,996.26,381.45
+SQLite DB Size (KB),44.0,36.0,44.0
+Zstd Archive Size (KB),N/A,1.64,1.61
+Compression Savings (%),N/A,92.1%,91.63%
+Manifest Verified,N/A,True,True

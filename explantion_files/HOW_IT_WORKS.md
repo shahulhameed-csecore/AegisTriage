@@ -1,14 +1,14 @@
-# How Mini-SOAR Works
+﻿# How AegisTriage Works
 
-A plain-English architecture and data-flow guide to the **Mini-SOAR & IOC Threat Triage Pipeline**—written so anyone (recruiters, teammates, or security engineers) can understand what every file does and how data moves from raw server logs to automated defense.
+A plain-English architecture and data-flow guide to the **AegisTriage — Automated Threat Triage & Containment Engine**—written so anyone (recruiters, teammates, or security engineers) can understand what every file does and how data moves from raw server logs to automated defense.
 
 ---
 
-## 1. What Is Mini-SOAR? (The 30-Second Plain-English Summary)
+## 1. What Is AegisTriage? (The 30-Second Plain-English Summary)
 
 Imagine you run a busy office building at night. Every minute, hundreds of people walk past the security cameras—some are your own employees, some are delivery drivers, and a few are known burglars.
 
-**Mini-SOAR** is an automated **night security desk** for your computer or server:
+**AegisTriage** is an automated **night security desk** for your computer or server:
 1. It **watches** your server log files in real time (like a security guard watching a live ticker tape).
 2. It **ignores** harmless internal office chatter (`192.168.x.x`, `10.x.x.x`) at the front door so it never wastes time or locks out your own Wi-Fi.
 3. For any unfamiliar **visitor ID**—an **IP address**, a **file fingerprint (SHA-256 hash)**, or a **website domain**—it checks global threat watchlists (**AbuseIPDB** and **VirusTotal**).

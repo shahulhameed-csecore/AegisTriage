@@ -1,4 +1,4 @@
-# Mini-SOAR Checkpoint 1 vs. Checkpoint 2 Benchmark Report
+﻿# AegisTriage Checkpoint 1 vs. Checkpoint 2 Benchmark Report
 
 ## Table 1: Core Pipeline Comparison (`baseline_step1` vs. `optimized_step6`)
 

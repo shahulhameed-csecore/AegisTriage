@@ -35,9 +35,10 @@ def _is_allowlisted(indicator: str, ioc_type: str) -> bool:
     """Return True if `indicator` is protected by `allowlist.py` or core safety defaults."""
     if allowlist is not None and hasattr(allowlist, "is_allowlisted"):
         try:
-            return bool(allowlist.is_allowlisted(indicator, ioc_type=ioc_type))
+            res = allowlist.is_allowlisted(indicator, ioc_type=ioc_type)
         except TypeError:
-            return bool(allowlist.is_allowlisted(indicator))
+            res = allowlist.is_allowlisted(indicator)
+        return bool(res[0]) if isinstance(res, tuple) else bool(res)
 
     norm = str(indicator or "").strip().lower()
     norm_type = str(ioc_type or "").strip().upper()
@@ -59,14 +60,14 @@ def _build_firewall_command(ip: str, action: str = "block") -> list[str] | None:
     system_name = platform.system()
     if system_name == "Windows":
         if action == "unblock":
-            return ["netsh", "advfirewall", "firewall", "delete", "rule", f"name=MiniSOAR_Block_{ip}"]
+            return ["netsh", "advfirewall", "firewall", "delete", "rule", f"name=AegisTriage_Block_{ip}"]
         return [
             "netsh",
             "advfirewall",
             "firewall",
             "add",
             "rule",
-            f"name=MiniSOAR_Block_{ip}",
+            f"name=AegisTriage_Block_{ip}",
             "dir=in",
             "action=block",
             f"remoteip={ip}",
@@ -77,7 +78,7 @@ def _build_firewall_command(ip: str, action: str = "block") -> list[str] | None:
         return ["sudo", "ufw", "deny", "from", ip, "to", "any"]
     if system_name == "Darwin":
         verb = "delete" if action == "unblock" else "add"
-        return ["sudo", "pfctl", "-t", "minisoar_blocked", "-T", verb, ip]
+        return ["sudo", "pfctl", "-t", "aegistriage_blocked", "-T", verb, ip]
     return None
 
 
@@ -145,7 +146,7 @@ def _wazuh_active_response(
             "arguments": ar_args,
             "alert": {
                 "data": {"srcip": ip},
-                "rule": {"id": "100900", "description": "Mini-SOAR Network-Wide Containment"},
+                "rule": {"id": "100900", "description": "AegisTriage Network-Wide Containment"},
             },
         }
         ar_resp = requests.put(
@@ -191,7 +192,7 @@ def _webhook_firewall_action(
         "indicator": ip,
         "type": "IP",
         "ttl_seconds": ttl_seconds,
-        "source": "mini-soar",
+        "source": "aegistriage",
     }
     try:
         resp = requests.post(config.FIREWALL_WEBHOOK_URL, json=payload, headers=headers, timeout=5)
@@ -296,7 +297,7 @@ def _send_domain_webhook(domain: str, action: str, ttl_seconds: int, dry_run: bo
         "indicator": domain,
         "type": "DOMAIN",
         "ttl_seconds": ttl_seconds,
-        "source": "mini-soar",
+        "source": "aegistriage",
     }
     try:
         requests.post(config.FIREWALL_WEBHOOK_URL, json=payload, headers=headers, timeout=5)
@@ -321,8 +322,9 @@ def block_domain(domain: str, ttl_seconds: int = 86400, dry_run: bool = False) -
         _send_domain_webhook(norm_domain, "block", ttl_seconds, dry_run=True)
         return True
 
-    ipv4_line = f"0.0.0.0 {norm_domain} # MINI-SOAR-BLOCK"
-    ipv6_line = f":: {norm_domain} # MINI-SOAR-BLOCK"
+    tag = getattr(config, "HOSTS_BLOCK_TAG", "# AEGISTRIAGE-BLOCK")
+    ipv4_line = f"0.0.0.0 {norm_domain} {tag}"
+    ipv6_line = f":: {norm_domain} {tag}"
 
     try:
         existing_lines: list[str] = []
@@ -351,11 +353,11 @@ def block_domain(domain: str, ttl_seconds: int = 86400, dry_run: bool = False) -
 
 
 def unblock_domain(domain: str, dry_run: bool = False) -> bool:
-    """Remove only `# MINI-SOAR-BLOCK` entries for `domain` from `hosts` and flush DNS."""
+    """Remove `# AEGISTRIAGE-BLOCK` (and legacy `# MINI-SOAR-BLOCK`) entries for `domain` from `hosts`."""
     norm_domain = str(domain or "").strip().lower()
     hosts_path = config.HOSTS_FILE_PATH
     if dry_run:
-        print(f"[DRY-RUN][SINKHOLE] Would remove # MINI-SOAR-BLOCK entries for {norm_domain} from {hosts_path}")
+        print(f"[DRY-RUN][SINKHOLE] Would remove # AEGISTRIAGE-BLOCK entries for {norm_domain} from {hosts_path}")
         _send_domain_webhook(norm_domain, "unblock", 0, dry_run=True)
         return True
 
@@ -366,7 +368,10 @@ def unblock_domain(domain: str, dry_run: bool = False) -> bool:
 
             kept = [
                 line for line in lines
-                if not ("# MINI-SOAR-BLOCK" in line and norm_domain in line.lower().split())
+                if not (
+                    ("# AEGISTRIAGE-BLOCK" in line or "# MINI-SOAR-BLOCK" in line)
+                    and norm_domain in line.lower().split()
+                )
             ]
             with open(hosts_path, "w", encoding="utf-8") as f:
                 f.write("\n".join(kept) + ("\n" if kept else ""))
@@ -530,6 +535,9 @@ def contain_ioc(
 ) -> bool:
     """Unified containment dispatcher for IP, DOMAIN, and HASH indicators."""
     norm_type = str(ioc_type or "").strip().upper()
+    if _is_allowlisted(indicator, norm_type):
+        print(f"[ALLOWLIST-GUARD] Refusing containment for protected {norm_type} {indicator}.")
+        return False
     if norm_type == "IP":
         return block_ip(indicator, dry_run=dry_run, ttl_seconds=ttl_seconds)
     if norm_type == "DOMAIN":
@@ -574,7 +582,7 @@ def _format_alert_message(report: dict, action_taken: str) -> str:
 
     if ioc_type == "ip":
         return (
-            f"🚨 <b>Mini-SOAR Security Alert</b> 🚨\n"
+            f"🚨 <b>AegisTriage Security Alert</b> 🚨\n"
             f"<b>IOC Type:</b> IPv4 Address\n"
             f"<b>Indicator:</b> <code>{indicator}</code> ({report.get('country', 'Unknown')})\n"
             f"<b>AbuseIPDB Score:</b> {report.get('abuse_score', 0)}%\n"
@@ -585,7 +593,7 @@ def _format_alert_message(report: dict, action_taken: str) -> str:
 
     if ioc_type == "hash":
         return (
-            f"🚨 <b>Mini-SOAR Security Alert</b> 🚨\n"
+            f"🚨 <b>AegisTriage Security Alert</b> 🚨\n"
             f"<b>IOC Type:</b> SHA-256 File Hash\n"
             f"<b>Indicator:</b> <code>{indicator}</code>\n"
             f"<b>File Type:</b> {report.get('file_type', 'Unknown')}\n"
@@ -594,7 +602,7 @@ def _format_alert_message(report: dict, action_taken: str) -> str:
         )
 
     return (
-        f"🚨 <b>Mini-SOAR Security Alert</b> 🚨\n"
+        f"🚨 <b>AegisTriage Security Alert</b> 🚨\n"
         f"<b>IOC Type:</b> Domain\n"
         f"<b>Indicator:</b> <code>{indicator}</code>\n"
         f"<b>Registrar:</b> {report.get('registrar', 'Unknown')}\n"
@@ -714,7 +722,7 @@ def send_unblock_alert(ip: str, dry_run: bool = True) -> None:
     """Send a brief notification when an expired IP block is automatically lifted."""
     mode_tag = " (DRY-RUN)" if dry_run else ""
     message = (
-        f"🔓 <b>Mini-SOAR TTL Expiration</b>{mode_tag}\n"
+        f"🔓 <b>AegisTriage TTL Expiration</b>{mode_tag}\n"
         f"<b>Indicator:</b> <code>{ip}</code>\n"
         f"<b>Action Taken:</b> Automatically unblocked from host firewall"
     )
@@ -740,7 +748,7 @@ def send_approval_request(ioc_type: str, indicator: str, abuse_score: int, vt_ma
         ignore_cb = f"ignore:{ioc_type}:{indicator}"[:64]
 
     message = (
-        f"⚠️ <b>Mini-SOAR Analyst Approval Required</b> ⚠️\n"
+        f"⚠️ <b>AegisTriage Analyst Approval Required</b> ⚠️\n"
         f"<b>IOC Type:</b> {ioc_type.upper()}\n"
         f"<b>Indicator:</b> <code>{indicator}</code>\n"
         f"<b>AbuseIPDB Score:</b> {abuse_score}%\n"
