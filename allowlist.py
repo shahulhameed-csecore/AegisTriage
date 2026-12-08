@@ -151,6 +151,8 @@ def is_allowlisted(indicator: str, ioc_type: str = "AUTO") -> tuple[bool, str]:
         ip_str = str(ip_obj)
         if ip_obj.is_loopback:
             return True, f"Core loopback IP ({ip_str})"
+        if ip_obj.is_private or ip_obj.is_link_local:
+            return True, f"Core private/RFC1918 IP ({ip_str})"
         if ip_str in _cache["ips"]:
             return True, f"Exact allowlisted IP ({ip_str})"
         for net, cidr_str in _cache["cidrs"]:

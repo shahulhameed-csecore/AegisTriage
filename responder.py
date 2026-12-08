@@ -1,8 +1,10 @@
 from collections import deque
 from datetime import datetime, timedelta, timezone
+import ipaddress
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import time
@@ -29,6 +31,22 @@ import database
 
 DEFAULT_PROTECTED_DOMAINS = {"localhost", "github.com", "virustotal.com", "abuseipdb.com"}
 DEFAULT_PROTECTED_IPS = {"127.0.0.1", "::1"}
+_SAFE_DOMAIN_RE = re.compile(r"^[a-z0-9.-]{1,253}$")
+
+
+def _is_valid_ip(ip: str) -> bool:
+    """Return True if `ip` is a valid IPv4/IPv6 address with no injection characters."""
+    try:
+        ipaddress.ip_address(str(ip or "").strip())
+        return True
+    except ValueError:
+        return False
+
+
+def _is_valid_domain(domain: str) -> bool:
+    """Return True if `domain` contains only safe hostname characters (no spaces/newlines)."""
+    norm = str(domain or "").strip().lower()
+    return bool(norm and "." in norm and _SAFE_DOMAIN_RE.match(norm))
 
 
 def _is_allowlisted(indicator: str, ioc_type: str) -> bool:
@@ -245,6 +263,9 @@ def _dispatch_containment(
 
 def block_ip(ip: str, dry_run: bool = True, ttl_seconds: int = 86400) -> bool:
     """Block a malicious IP across all configured containment targets."""
+    if not _is_valid_ip(ip):
+        print(f"[SECURITY] Refusing invalid IP input: {ip!r}")
+        return False
     if _is_allowlisted(ip, "IP"):
         print(f"[ALLOWLIST-GUARD] Refusing to block protected IP {ip}.")
         return False
@@ -254,6 +275,9 @@ def block_ip(ip: str, dry_run: bool = True, ttl_seconds: int = 86400) -> bool:
 
 def unblock_ip(ip: str, dry_run: bool = True) -> bool:
     """Remove an IP block across all configured containment targets."""
+    if not _is_valid_ip(ip):
+        print(f"[SECURITY] Refusing invalid IP input: {ip!r}")
+        return False
     ok, _ = _dispatch_containment(ip, action="unblock", dry_run=dry_run, ttl_seconds=0)
     return ok
 
@@ -308,6 +332,9 @@ def _send_domain_webhook(domain: str, action: str, ttl_seconds: int, dry_run: bo
 def block_domain(domain: str, ttl_seconds: int = 86400, dry_run: bool = False) -> bool:
     """Sinkhole a malicious domain via tagged `hosts` entries, DNS flush, and optional webhook."""
     norm_domain = str(domain or "").strip().lower()
+    if not _is_valid_domain(norm_domain):
+        print(f"[SECURITY] Refusing invalid domain input: {domain!r}")
+        return False
     if _is_allowlisted(norm_domain, "DOMAIN"):
         print(f"[ALLOWLIST-GUARD] Refusing to sinkhole protected domain {norm_domain}.")
         return False
@@ -355,6 +382,9 @@ def block_domain(domain: str, ttl_seconds: int = 86400, dry_run: bool = False) -
 def unblock_domain(domain: str, dry_run: bool = False) -> bool:
     """Remove `# AEGISTRIAGE-BLOCK` (and legacy `# MINI-SOAR-BLOCK`) entries for `domain` from `hosts`."""
     norm_domain = str(domain or "").strip().lower()
+    if not _is_valid_domain(norm_domain):
+        print(f"[SECURITY] Refusing invalid domain input: {domain!r}")
+        return False
     hosts_path = config.HOSTS_FILE_PATH
     if dry_run:
         print(f"[DRY-RUN][SINKHOLE] Would remove # AEGISTRIAGE-BLOCK entries for {norm_domain} from {hosts_path}")

@@ -9,6 +9,11 @@ except ImportError:
 DB_NAME = "soar.db"
 
 
+def _connect() -> sqlite3.Connection:
+    """Open a SQLite connection with a 15-second lock timeout for concurrent watch/UI access."""
+    return sqlite3.connect(DB_NAME, timeout=15.0)
+
+
 def _ensure_incremental_auto_vacuum(conn: sqlite3.Connection) -> None:
     """Enable SQLite INCREMENTAL auto_vacuum on new or existing databases."""
     cursor = conn.cursor()
@@ -28,8 +33,9 @@ def _ensure_incremental_auto_vacuum(conn: sqlite3.Connection) -> None:
 
 def init_db() -> None:
     """Initialize `soar.db` and safely migrate older schemas to support multi-IOC, TTL, and bot state."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         _ensure_incremental_auto_vacuum(conn)
+        conn.execute("PRAGMA journal_mode=WAL;")
         cursor = conn.cursor()
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS bot_state (
@@ -112,7 +118,7 @@ def init_db() -> None:
 
 def is_ioc_checked(ioc_type: str, indicator: str) -> bool:
     """Return True if the given (ioc_type, indicator) pair is already recorded."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "SELECT 1 FROM incidents WHERE ioc_type = ? AND indicator = ?",
@@ -148,7 +154,7 @@ def save_incident(
         is_blocked = 0
         expires_at = None
 
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -164,7 +170,7 @@ def save_incident(
 def get_expired_blocks() -> list[str]:
     """Return all currently blocked IP indicators whose `expires_at` UTC timestamp has passed."""
     now_iso = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -182,7 +188,7 @@ def get_expired_blocks() -> list[str]:
 def get_expired_containments() -> list[tuple[str, str]]:
     """Return `(ioc_type, indicator)` pairs for all expired IP and domain blocks."""
     now_iso = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -199,7 +205,7 @@ def get_expired_containments() -> list[tuple[str, str]]:
 
 def mark_ioc_unblocked(ioc_type: str, indicator: str) -> None:
     """Mark a previously blocked IP or domain as unblocked and clear its expiration timestamp."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -227,7 +233,7 @@ def update_incident_decision(
     actor: str = "TELEGRAM_HITL",
 ) -> None:
     """Update an incident's action, actor, block flag, and expiration after an analyst decision."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -244,7 +250,7 @@ def update_incident_decision(
 
 def get_incident_rowid(ioc_type: str, indicator: str) -> int | None:
     """Return the SQLite `rowid` for an existing `(ioc_type, indicator)` record."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "SELECT rowid FROM incidents WHERE ioc_type = ? AND indicator = ?",
@@ -256,7 +262,7 @@ def get_incident_rowid(ioc_type: str, indicator: str) -> int | None:
 
 def get_incident_by_rowid(rowid: int) -> tuple[str, str] | None:
     """Return `(ioc_type, indicator)` for a given SQLite `rowid`, or None if missing."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "SELECT ioc_type, indicator FROM incidents WHERE rowid = ?",
@@ -268,7 +274,7 @@ def get_incident_by_rowid(rowid: int) -> tuple[str, str] | None:
 
 def get_last_telegram_offset() -> int:
     """Return the last processed Telegram `update_id` from `bot_state` (0 if unset)."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT value FROM bot_state WHERE key = 'telegram_offset'")
         row = cursor.fetchone()
@@ -277,7 +283,7 @@ def get_last_telegram_offset() -> int:
 
 def set_last_telegram_offset(offset: int) -> None:
     """Persist the last processed Telegram `update_id` in `bot_state`."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('telegram_offset', ?)",
@@ -288,7 +294,7 @@ def set_last_telegram_offset(offset: int) -> None:
 def set_engine_heartbeat() -> None:
     """Record the current UTC ISO timestamp as the live watch-engine heartbeat."""
     now_iso = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('engine_heartbeat', ?)",
@@ -298,7 +304,7 @@ def set_engine_heartbeat() -> None:
 
 def clear_engine_heartbeat() -> None:
     """Clear the watch-engine heartbeat when `--watch` shuts down cleanly."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('engine_heartbeat', '')",
@@ -314,7 +320,7 @@ def log_analyst_action(
 ) -> None:
     """Append an immutable analyst audit trail entry to `analyst_audit_log`."""
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -327,7 +333,7 @@ def log_analyst_action(
 
 def get_analyst_audit_logs(limit: int = 100) -> list[dict]:
     """Return the most recent `limit` entries from `analyst_audit_log`."""
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         cursor.execute(
@@ -347,7 +353,7 @@ def prune_expired_records(days: int = None) -> int:
     retention_days = HOT_RETENTION_DAYS if days is None else days
     cutoff_str = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime("%Y-%m-%d %H:%M:%S")
 
-    with sqlite3.connect(DB_NAME) as conn:
+    with _connect() as conn:
         cursor = conn.cursor()
         cursor.execute(
             """

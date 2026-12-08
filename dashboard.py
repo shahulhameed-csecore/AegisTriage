@@ -195,9 +195,15 @@ def _handle_ui_approval(
                     database.log_analyst_action(username, role, "APPROVE_BLOCK_FAILED", indicator, f"dry_run={dry_run}")
             else:
                 responder.contain_ioc(norm_type, indicator, dry_run=dry_run)
-                database.update_incident_decision(
-                    norm_type, indicator, "CRITICAL (ANALYST APPROVED)", is_blocked=0, expires_at=None, actor=actor_tag
-                )
+                if norm_type == "domain":
+                    expires_at = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+                    database.update_incident_decision(
+                        norm_type, indicator, "BLOCKED (ANALYST APPROVED)", is_blocked=1, expires_at=expires_at, actor=actor_tag
+                    )
+                else:
+                    database.update_incident_decision(
+                        norm_type, indicator, "CRITICAL (ANALYST APPROVED)", is_blocked=0, expires_at=None, actor=actor_tag
+                    )
                 database.log_analyst_action(username, role, "APPROVE_CONTAIN", indicator, f"type={norm_type}, dry_run={dry_run}")
         else:
             database.update_incident_decision(

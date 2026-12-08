@@ -69,7 +69,7 @@ def parse_arguments():
 def _extract_rule_description(raw_line: str) -> str:
     """Extract a human-readable rule/event description from a raw JSON or text log line."""
     try:
-        obj = json.loads(raw_line)
+        obj = json.loads(raw_line.lstrip("\ufeff"))
     except (ValueError, TypeError):
         return "Manual / Generic Log"
 
@@ -99,7 +99,7 @@ def _build_behavior_event(raw_line: str, metadata: dict) -> dict:
         "file_path": metadata.get("file_path"),
     }
     try:
-        obj = json.loads(raw_line)
+        obj = json.loads(raw_line.lstrip("\ufeff"))
     except (ValueError, TypeError):
         obj = None
 
@@ -312,10 +312,13 @@ def _triage_extracted_iocs(
 
 def _process_log_line(raw_line: str, dry_run: bool, ttl_hours: int) -> None:
     """Parse IOCs, evaluate behavioral velocity, and triage a single log line."""
-    iocs = log_parser.extract_iocs_from_text(raw_line)
-    rule_desc = _extract_rule_description(raw_line)
-    metadata = log_parser.extract_event_metadata(raw_line)
-    behavior_hit = behavior.behavior_engine.evaluate(_build_behavior_event(raw_line, metadata))
+    if not raw_line or not raw_line.strip():
+        return
+    clean_line = raw_line.lstrip("\ufeff")
+    iocs = log_parser.extract_iocs_from_text(clean_line)
+    rule_desc = _extract_rule_description(clean_line)
+    metadata = log_parser.extract_event_metadata(clean_line)
+    behavior_hit = behavior.behavior_engine.evaluate(_build_behavior_event(clean_line, metadata))
     _triage_extracted_iocs(
         iocs,
         dry_run=dry_run,

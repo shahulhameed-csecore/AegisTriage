@@ -153,7 +153,7 @@ def extract_event_metadata(raw_line: str) -> dict[str, str | None]:
         return {"file_path": None, "source_ip": None, "source_domain": None}
 
     try:
-        obj = json.loads(raw_line)
+        obj = json.loads(raw_line.lstrip("\ufeff"))
     except (ValueError, TypeError):
         obj = None
 

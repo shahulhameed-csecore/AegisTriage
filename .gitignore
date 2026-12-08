@@ -15,8 +15,10 @@ quarantine/
 feeds/
 benchmarks/tmp_checkpoint2/
 
-# Local Study Guides
+# Local Study Guides & Private Docs
 *_GUIDE.md
+private_docs/
+*Layman_Project_Guide.docx
 
 # Python & OS Artifacts
 __pycache__/
