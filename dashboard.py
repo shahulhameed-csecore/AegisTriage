@@ -794,36 +794,404 @@ def _render_dashboard_body(
         _render_system_health_tab(is_admin=is_admin, username=username, role=role)
 
 
-def _authenticate_user(username: str, password: str) -> str | None:
-    """Constant-time credential check returning `'admin'`, `'viewer'`, or None."""
-    if hmac.compare_digest(username, DASHBOARD_ADMIN_USER) and hmac.compare_digest(password, DASHBOARD_ADMIN_PASS):
-        return "admin"
-    if hmac.compare_digest(username, DASHBOARD_VIEWER_USER) and hmac.compare_digest(password, DASHBOARD_VIEWER_PASS):
-        return "viewer"
-    return None
+def _ensure_users_db() -> None:
+    """Ensure `soar.db` and its `users` table are initialized."""
+    orig_db = database.DB_NAME
+    database.DB_NAME = DB_PATH
+    try:
+        database.init_db()
+    finally:
+        database.DB_NAME = orig_db
+
+
+def _inject_login_css() -> None:
+    """Inject scoped Light Mode SaaS CSS for the two-column login and setup screen."""
+    st.markdown(
+        """
+        <style>
+        #MainMenu, [data-testid="stAppDeployButton"], footer {
+            display: none !important;
+        }
+        [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .aegis-brand-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            height: 100%;
+        }
+        .aegis-pill-blue {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #EFF6FF;
+            color: #1D4ED8;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.9rem;
+        }
+        .aegis-brand-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.25;
+            margin: 0 0 1.25rem 0;
+        }
+        .aegis-value-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            margin-bottom: 0.9rem;
+            color: #334155;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+        .aegis-value-icon {
+            color: #2563EB;
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+        .aegis-status-pill {
+            display: inline-block;
+            margin-top: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #047857;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        [data-testid="stForm"] {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 1.9rem 1.9rem 1.6rem 1.9rem;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+        }
+        [data-testid="stWidgetLabel"] p, [data-testid="stForm"] label {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+        }
+        .aegis-auth-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin: 0 0 0.2rem 0;
+        }
+        .aegis-auth-sub {
+            font-size: 0.88rem;
+            color: #475569;
+            margin: 0 0 1.1rem 0;
+        }
+        .aegis-pw-checklist {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+            margin: 0.35rem 0 0.9rem 0;
+            font-size: 0.82rem;
+            color: #334155;
+            line-height: 1.5;
+        }
+        [data-testid="stFormSubmitButton"] button {
+            background-color: #2563EB !important;
+            border: 1px solid #2563EB !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            transition: background-color 0.2s ease !important;
+        }
+        [data-testid="stFormSubmitButton"] button:hover {
+            background-color: #1D4ED8 !important;
+            border-color: #1D4ED8 !important;
+        }
+        .aegis-login-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: #64748B;
+            margin-top: 0.85rem;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _inject_console_css() -> None:
+    """Inject scoped Light Mode SaaS polish for the authenticated analyst console."""
+    st.markdown(
+        """
+        <style>
+        #MainMenu, [data-testid="stAppDeployButton"], footer {
+            display: none !important;
+        }
+        [data-testid="stAppViewContainer"] {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .aegis-top-header {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 1.15rem 1.5rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .aegis-top-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0;
+        }
+        .aegis-top-sub {
+            font-size: 0.88rem;
+            color: #475569;
+            margin: 0.15rem 0 0 0;
+        }
+        .aegis-role-admin {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #DBEAFE;
+            color: #1E40AF;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .aegis-role-viewer {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            color: #334155;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        [data-testid="stMetric"] {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.95rem 1.1rem;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        [data-testid="stDataFrame"] {
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        [data-baseweb="tab-list"] {
+            gap: 0.5rem;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        [data-baseweb="tab"] {
+            font-weight: 600;
+            color: #64748B;
+        }
+        [data-baseweb="tab"][aria-selected="true"] {
+            color: #2563EB;
+            border-bottom-color: #2563EB;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def _render_login_gate() -> None:
-    """Render the dashboard login form until the user is authenticated."""
-    st.title("AegisTriage — Automated Threat Triage & Containment Engine")
-    st.caption("Sign in to access live threat telemetry, containment controls, and audit logs")
+    """Render the Light Mode two-column enterprise First-Run Setup or Sign In screen."""
+    _ensure_users_db()
+    _inject_login_css()
 
-    if DASHBOARD_ADMIN_PASS == "admin123":
-        st.warning("Default admin password is active. Set `DASHBOARD_ADMIN_PASS` in `.env` for production.")
+    orig_db = database.DB_NAME
+    database.DB_NAME = DB_PATH
+    try:
+        users_exist = database.has_any_users()
+    finally:
+        database.DB_NAME = orig_db
 
-    with st.form("login_form"):
-        username = st.text_input("Username")
-        password = st.text_input("Password", type="password")
-        submitted = st.form_submit_button("Sign In", type="primary")
-        if submitted:
-            role = _authenticate_user(username.strip(), password)
-            if role:
-                st.session_state["authenticated"] = True
-                st.session_state["username"] = username.strip()
-                st.session_state["role"] = role
-                st.rerun()
-            else:
-                st.error("Invalid username or password.")
+    st.markdown('<div style="height: 2.25rem;"></div>', unsafe_allow_html=True)
+    _, left_col, right_col, _ = st.columns([0.5, 1.15, 1.15, 0.5], gap="large")
+
+    with left_col:
+        st.markdown(
+            """
+            <div class="aegis-brand-card">
+                <div class="aegis-pill-blue">AEGISTRIAGE • ENTERPRISE SOAR</div>
+                <div class="aegis-brand-title">Autonomous Threat Triage &amp; Containment</div>
+                <div class="aegis-value-item">
+                    <span class="aegis-value-icon">✓</span>
+                    <span><strong>Real-Time Telemetry:</strong> Continuous SIEM &amp; endpoint log inspection</span>
+                </div>
+                <div class="aegis-value-item">
+                    <span class="aegis-value-icon">✓</span>
+                    <span><strong>Two-Layer Guardrails:</strong> Hard allowlist brake preventing false-positive lockouts</span>
+                </div>
+                <div class="aegis-value-item">
+                    <span class="aegis-value-icon">✓</span>
+                    <span><strong>Tamper-Evident Audit:</strong> PBKDF2-SHA256 authentication &amp; Zstd cold archives</span>
+                </div>
+                <div class="aegis-status-pill">● Local Security Engine Ready</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with right_col:
+        if not users_exist:
+            with st.form("first_run_setup_form"):
+                st.markdown('<div class="aegis-auth-title">Create Administrator Account</div>', unsafe_allow_html=True)
+                st.markdown(
+                    '<div class="aegis-auth-sub">Set up your primary credentials to unlock the AegisTriage console.</div>',
+                    unsafe_allow_html=True,
+                )
+                new_user = st.text_input("Admin Username", value="admin")
+                new_pw = st.text_input("Create Password", type="password", placeholder="Minimum 10 characters")
+                confirm_pw = st.text_input("Confirm Password", type="password", placeholder="Re-enter password")
+                st.markdown(
+                    """
+                    <div class="aegis-pw-checklist">
+                        <strong>Password Requirements:</strong><br/>
+                        • At least 10 characters long<br/>
+                        • Not a common default password (e.g., <code>admin123</code>, <code>password123</code>)<br/>
+                        • Both password fields must match
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                submitted = st.form_submit_button("Create Admin & Open Console", type="primary", use_container_width=True)
+                if submitted:
+                    if new_pw != confirm_pw:
+                        st.error("Both password fields must match.")
+                    else:
+                        orig_db = database.DB_NAME
+                        database.DB_NAME = DB_PATH
+                        try:
+                            ok, msg = database.create_user(new_user.strip(), new_pw, role="admin", actor="FIRST_RUN_SETUP")
+                        finally:
+                            database.DB_NAME = orig_db
+                        if ok:
+                            st.success("Administrator account created. Launching console...")
+                            st.session_state["authenticated"] = True
+                            st.session_state["username"] = new_user.strip()
+                            st.session_state["role"] = "admin"
+                            st.rerun()
+                        else:
+                            st.error(msg)
+        else:
+            with st.form("login_form"):
+                st.markdown('<div class="aegis-auth-title">Welcome Back</div>', unsafe_allow_html=True)
+                st.markdown(
+                    '<div class="aegis-auth-sub">Sign in to monitor live incidents and containment controls.</div>',
+                    unsafe_allow_html=True,
+                )
+                username = st.text_input("Username", placeholder="Enter your username")
+                password = st.text_input("Password", type="password", placeholder="Enter your password")
+                submitted = st.form_submit_button("Sign In to Console", type="primary", use_container_width=True)
+                if submitted:
+                    orig_db = database.DB_NAME
+                    database.DB_NAME = DB_PATH
+                    try:
+                        valid, role = database.verify_user_credentials(username.strip(), password)
+                    finally:
+                        database.DB_NAME = orig_db
+                    if valid and role:
+                        st.session_state["authenticated"] = True
+                        st.session_state["username"] = username.strip()
+                        st.session_state["role"] = role
+                        st.rerun()
+                    else:
+                        st.error("Invalid username or password.")
+
+        st.markdown(
+            '<div class="aegis-login-footer">Protected by salted PBKDF2-HMAC-SHA256 local authentication.</div>',
+            unsafe_allow_html=True,
+        )
+
+
+def _render_account_security_sidebar(username: str, is_admin: bool) -> None:
+    """Render self-service password change and admin user management in the sidebar."""
+    with st.expander("Account & Security", icon=":material/manage_accounts:"):
+        st.markdown("**Change My Password**")
+        with st.form("change_pw_form", clear_on_submit=True):
+            cur_pw = st.text_input("Current Password", type="password", key="cur_pw_input")
+            new_pw = st.text_input("New Password (10+ chars)", type="password", key="new_pw_input")
+            conf_pw = st.text_input("Confirm New Password", type="password", key="conf_pw_input")
+            if st.form_submit_button("Update Password", use_container_width=True):
+                if new_pw != conf_pw:
+                    st.error("New passwords do not match.")
+                else:
+                    orig_db = database.DB_NAME
+                    database.DB_NAME = DB_PATH
+                    try:
+                        ok, msg = database.update_user_password(username, cur_pw, new_pw, actor=username)
+                    finally:
+                        database.DB_NAME = orig_db
+                    if ok:
+                        st.success(msg)
+                    else:
+                        st.error(msg)
+
+        if is_admin:
+            st.divider()
+            st.markdown("**User Management (Admin)**")
+            orig_db = database.DB_NAME
+            database.DB_NAME = DB_PATH
+            try:
+                users = database.list_users()
+            finally:
+                database.DB_NAME = orig_db
+
+            if users:
+                st.dataframe(
+                    pd.DataFrame(users)[["username", "role"]],
+                    hide_index=True,
+                    width="stretch",
+                )
+
+            with st.form("create_user_form", clear_on_submit=True):
+                u_name = st.text_input("New Username", key="mgmt_new_user")
+                u_pass = st.text_input("Temporary Password (10+ chars)", type="password", key="mgmt_new_pw")
+                u_role = st.selectbox("Role", ["viewer", "admin"], key="mgmt_new_role")
+                if st.form_submit_button("Create Account", use_container_width=True):
+                    orig_db = database.DB_NAME
+                    database.DB_NAME = DB_PATH
+                    try:
+                        ok, msg = database.create_user(u_name.strip(), u_pass, role=u_role, actor=username)
+                    finally:
+                        database.DB_NAME = orig_db
+                    if ok:
+                        st.success(msg)
+                        st.rerun()
+                    else:
+                        st.error(msg)
+
+            deletable = [u["username"] for u in users if u["username"] != username]
+            if deletable:
+                del_target = st.selectbox("Remove Account", deletable, key="mgmt_del_user")
+                if st.button("Delete Selected User", key="mgmt_del_btn", use_container_width=True):
+                    orig_db = database.DB_NAME
+                    database.DB_NAME = DB_PATH
+                    try:
+                        ok, msg = database.delete_user(del_target, actor=username)
+                    finally:
+                        database.DB_NAME = orig_db
+                    if ok:
+                        st.success(msg)
+                        st.rerun()
+                    else:
+                        st.error(msg)
 
 
 def main() -> None:
@@ -832,15 +1200,27 @@ def main() -> None:
         _render_login_gate()
         return
 
+    _inject_console_css()
+
     username = st.session_state.get("username", "viewer")
     role = st.session_state.get("role", "viewer")
     is_admin = role == "admin"
+    role_cls = "aegis-role-admin" if is_admin else "aegis-role-viewer"
 
-    st.title("AegisTriage Threat Triage")
-    st.caption("Real-time indicator enrichment, automated containment, and analyst approval console")
-
-    if is_admin and DASHBOARD_ADMIN_PASS == "admin123":
-        st.warning("Using default admin password. Update `DASHBOARD_ADMIN_PASS` in `.env`.")
+    st.markdown(
+        f"""
+        <div class="aegis-top-header">
+            <div>
+                <div class="aegis-top-title">AegisTriage Threat Triage</div>
+                <div class="aegis-top-sub">Real-time indicator enrichment, automated containment, and analyst approval console</div>
+            </div>
+            <div>
+                <span class="{role_cls}">{role.upper()} • {username}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     base_df = load_incidents()
     available_types = (
@@ -857,6 +1237,7 @@ def main() -> None:
             st.session_state["username"] = ""
             st.session_state["role"] = ""
             st.rerun()
+        _render_account_security_sidebar(username=username, is_admin=is_admin)
         st.divider()
 
         is_active, status_detail = load_engine_status()

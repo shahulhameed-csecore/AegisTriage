@@ -1,5 +1,9 @@
-import sqlite3
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
+import re
+import secrets
+import sqlite3
 
 try:
     from config import HOT_RETENTION_DAYS
@@ -52,6 +56,17 @@ def init_db() -> None:
                 action TEXT NOT NULL,
                 indicator TEXT NOT NULL,
                 details TEXT
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('admin', 'viewer')),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
             )
         """)
         cursor.execute("PRAGMA table_info(incidents)")
@@ -367,3 +382,184 @@ def prune_expired_records(days: int = None) -> int:
         conn.commit()
         cursor.execute("PRAGMA incremental_vacuum(500);")
         return deleted_count
+
+
+_USERNAME_RE = re.compile(r"^[a-zA-Z0-9_.-]{3,32}$")
+_WEAK_PASSWORDS = {
+    "admin123",
+    "admin1234",
+    "admin12345",
+    "password123",
+    "password1234",
+    "viewer123",
+    "viewer1234",
+    "1234567890",
+    "qwerty1234",
+}
+PBKDF2_ITERATIONS = 310_000
+
+
+def _hash_password(password: str, salt: str) -> str:
+    """Compute a salted PBKDF2-HMAC-SHA256 hex digest."""
+    return hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt.encode("utf-8"),
+        PBKDF2_ITERATIONS,
+    ).hex()
+
+
+def _validate_username(username: str) -> tuple[bool, str]:
+    norm = str(username or "").strip()
+    if not _USERNAME_RE.match(norm):
+        return False, "Username must be 3–32 characters (letters, digits, _, ., -)."
+    return True, norm
+
+
+def _validate_password(password: str) -> tuple[bool, str]:
+    pw = str(password or "")
+    if len(pw) < 10:
+        return False, "Password must be at least 10 characters long."
+    if pw.lower() in _WEAK_PASSWORDS:
+        return False, "Password is too weak or matches a banned default."
+    return True, ""
+
+
+def has_any_users() -> bool:
+    """Return True if at least one user exists in the `users` table."""
+    with _connect() as conn:
+        row = conn.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+        return row is not None
+
+
+def create_user(
+    username: str,
+    password: str,
+    role: str = "admin",
+    actor: str = "SYSTEM",
+) -> tuple[bool, str]:
+    """Create a new RBAC user with a salted PBKDF2-HMAC-SHA256 password hash."""
+    ok_u, res_u = _validate_username(username)
+    if not ok_u:
+        return False, res_u
+    norm_user = res_u
+
+    norm_role = str(role or "").strip().lower()
+    if norm_role not in ("admin", "viewer"):
+        return False, "Role must be 'admin' or 'viewer'."
+
+    ok_p, err_p = _validate_password(password)
+    if not ok_p:
+        return False, err_p
+
+    salt = secrets.token_hex(16)
+    pw_hash = _hash_password(password, salt)
+    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+    try:
+        with _connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO users (username, password_hash, salt, role, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (norm_user, pw_hash, salt, norm_role, now_str, now_str),
+            )
+    except sqlite3.IntegrityError:
+        return False, f"Username '{norm_user}' already exists."
+
+    log_analyst_action(actor, "admin", "CREATE_USER", norm_user, f"role={norm_role}")
+    return True, f"User '{norm_user}' ({norm_role}) created successfully."
+
+
+def verify_user_credentials(username: str, password: str) -> tuple[bool, str | None]:
+    """Verify username/password against `users` using constant-time comparison."""
+    norm_user = str(username or "").strip()
+    if not norm_user or not password:
+        return False, None
+
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT password_hash, salt, role FROM users WHERE username = ?",
+            (norm_user,),
+        ).fetchone()
+
+    if not row:
+        return False, None
+
+    stored_hash, salt, role = row
+    candidate_hash = _hash_password(password, salt)
+    if hmac.compare_digest(candidate_hash, stored_hash):
+        return True, str(role)
+    return False, None
+
+
+def update_user_password(
+    username: str,
+    old_password: str,
+    new_password: str,
+    actor: str | None = None,
+) -> tuple[bool, str]:
+    """Verify `old_password` and update `username` to a new salted PBKDF2 hash."""
+    norm_user = str(username or "").strip()
+    valid, role = verify_user_credentials(norm_user, old_password)
+    if not valid or role is None:
+        return False, "Current password is incorrect."
+
+    ok_p, err_p = _validate_password(new_password)
+    if not ok_p:
+        return False, err_p
+
+    if hmac.compare_digest(old_password, new_password):
+        return False, "New password must differ from current password."
+
+    new_salt = secrets.token_hex(16)
+    new_hash = _hash_password(new_password, new_salt)
+    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+    with _connect() as conn:
+        conn.execute(
+            """
+            UPDATE users
+            SET password_hash = ?, salt = ?, updated_at = ?
+            WHERE username = ?
+            """,
+            (new_hash, new_salt, now_str, norm_user),
+        )
+
+    log_analyst_action(actor or norm_user, role, "CHANGE_PASSWORD", norm_user, "self-service password update")
+    return True, "Password updated successfully."
+
+
+def list_users() -> list[dict]:
+    """Return all users (excluding hashes and salts) ordered by id."""
+    with _connect() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT id, username, role, created_at, updated_at FROM users ORDER BY id ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def delete_user(username: str, actor: str = "SYSTEM") -> tuple[bool, str]:
+    """Delete a user account while preventing removal of the last remaining admin."""
+    norm_user = str(username or "").strip()
+    with _connect() as conn:
+        row = conn.execute(
+            "SELECT role FROM users WHERE username = ?",
+            (norm_user,),
+        ).fetchone()
+        if not row:
+            return False, f"User '{norm_user}' not found."
+
+        if row[0] == "admin":
+            admin_count = conn.execute(
+                "SELECT COUNT(*) FROM users WHERE role = 'admin'"
+            ).fetchone()[0]
+            if admin_count <= 1:
+                return False, "Cannot delete the last remaining admin account."
+
+        conn.execute("DELETE FROM users WHERE username = ?", (norm_user,))
+
+    log_analyst_action(actor, "admin", "DELETE_USER", norm_user, f"removed_role={row[0]}")
+    return True, f"User '{norm_user}' deleted."
