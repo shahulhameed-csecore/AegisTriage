@@ -1,11 +1,12 @@
 {
   "description": "AegisTriage Hard Allowlist - Protected IPs, CIDRs, domains, and file hashes that can NEVER be blocked or quarantined.",
   "ips": [
-    "8.8.8.8",
-    "8.8.4.4",
     "1.1.1.1",
-    "1.0.0.1",
-    "9.9.9.9"
+    "8.8.8.8",
+    "192.168.170.135",
+    "8.8.4.4",
+    "9.9.9.9",
+    "1.0.0.1"
   ],
   "cidrs": [
     "8.8.8.0/24",

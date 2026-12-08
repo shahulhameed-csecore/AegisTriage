@@ -1,14 +1,25 @@
+# Secrets & Environment
 .env
+
+# Virtual Environments
 venv/
+.venv/
+
+# Databases
 *.db
-REALTIME_TAILING_GUIDE.md
-MULTI_IOC_GUIDE.md
-TTL_UNBLOCK_GUIDE.md
-HITL_TELEGRAM_GUIDE.md
-DASHBOARD_GUIDE.md
-__pycache__/
-*_GUIDE.md
+*.sqlite*
+
+# Runtime Logs, Feeds & Quarantine
 logs/
 quarantine/
 feeds/
 benchmarks/tmp_checkpoint2/
+
+# Local Study Guides
+*_GUIDE.md
+
+# Python & OS Artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
