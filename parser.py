@@ -160,23 +160,41 @@ def extract_event_metadata(raw_line: str) -> dict[str, str | None]:
     if isinstance(obj, dict):
         syscheck = obj.get("syscheck") if isinstance(obj.get("syscheck"), dict) else {}
         data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+        result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
 
         for candidate in (
             syscheck.get("path"),
             data.get("file_path"),
             data.get("path"),
+            result.get("file_path"),
             obj.get("file_path"),
         ):
             if isinstance(candidate, str) and candidate.strip():
                 file_path = candidate.strip()
                 break
 
-        for ip_cand in (data.get("srcip"), obj.get("source_ip")):
+        for ip_cand in (
+            data.get("srcip"),
+            result.get("src_ip"),
+            result.get("src"),
+            result.get("clientip"),
+            result.get("dest"),
+            obj.get("source_ip"),
+            obj.get("ip"),
+            obj.get("indicator"),
+        ):
             if isinstance(ip_cand, str) and is_public_routable_ip(ip_cand):
                 source_ip = ip_cand.strip()
                 break
 
-        for dom_cand in (obj.get("source_domain"), data.get("url"), obj.get("url")):
+        for dom_cand in (
+            obj.get("source_domain"),
+            obj.get("domain"),
+            result.get("domain"),
+            result.get("url"),
+            data.get("url"),
+            obj.get("url"),
+        ):
             if isinstance(dom_cand, str) and dom_cand.strip():
                 domains = extract_domains_from_text(dom_cand)
                 if domains:

@@ -2,8 +2,10 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import time
 import parser as log_parser  # Renamed to avoid clashing with argparse's 'parser' variable
+import config
 from config import ARCHIVE_LOG_DIR, HOT_LOG_DIR, QUARANTINE_DIR
 import allowlist
 import archiver
@@ -11,8 +13,10 @@ import behavior
 import database
 import enricher
 import responder
+import source_manager
 import tailer
 import threat_feeds
+import webhook_receiver
 
 ENRICHERS = {
     "ip": enricher.enrich_ip,
@@ -84,7 +88,7 @@ def _extract_rule_description(raw_line: str) -> str:
     elif isinstance(rule_val, str) and rule_val.strip():
         return rule_val.strip()
 
-    for key in ("description", "event", "message"):
+    for key in ("search_name", "description", "event", "message", "_ingest_source"):
         val = obj.get(key)
         if isinstance(val, str) and val.strip():
             return val.strip()
@@ -105,11 +109,18 @@ def _build_behavior_event(raw_line: str, metadata: dict) -> dict:
 
     if isinstance(obj, dict):
         data = obj.get("data") if isinstance(obj.get("data"), dict) else {}
+        result = obj.get("result") if isinstance(obj.get("result"), dict) else {}
         agent = obj.get("agent") if isinstance(obj.get("agent"), dict) else {}
         event["rule"] = obj.get("rule")
         event["syscheck"] = obj.get("syscheck")
-        event["dst_port"] = data.get("dstport") or data.get("dst_port") or obj.get("dst_port") or obj.get("dest_port")
-        event["host"] = agent.get("name") or obj.get("host") or "local-host"
+        event["dst_port"] = (
+            data.get("dstport")
+            or data.get("dst_port")
+            or result.get("dest_port")
+            or obj.get("dst_port")
+            or obj.get("dest_port")
+        )
+        event["host"] = agent.get("name") or result.get("host") or obj.get("host") or "local-host"
         if obj.get("event_type"):
             event["event_type"] = obj["event_type"]
     return event
@@ -350,12 +361,47 @@ def _process_log_line(raw_line: str, dry_run: bool, ttl_hours: int) -> None:
         )
 
 
+def _collect_watch_paths(cli_filepath: str | None) -> list[str]:
+    """Combine enabled `log_sources.json` paths with optional CLI `--file`, deduplicated."""
+    paths: list[str] = []
+    seen: set[str] = set()
+
+    for p in source_manager.get_enabled_file_paths():
+        key = p.lower()
+        if key not in seen:
+            seen.add(key)
+            paths.append(p)
+
+    if cli_filepath:
+        ok, resolved = source_manager.validate_log_path(cli_filepath)
+        target = resolved if ok else str(Path(cli_filepath).resolve())
+        if target.lower() not in seen:
+            seen.add(target.lower())
+            paths.append(target)
+
+    return paths
+
+
 def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int = 24) -> None:
-    """Continuously tail a log file, triage new IOCs, poll HITL approvals, and run maintenance."""
-    print(f"[WATCH] Monitoring '{filepath}' every {interval}s (Press Ctrl+C to stop)...")
+    """Continuously tail all enabled log sources, run webhook server, poll HITL, and maintain archives."""
+    source_manager.ensure_sources_file()
+    watch_paths = _collect_watch_paths(filepath)
+    print(f"[WATCH] Monitoring {len(watch_paths)} source(s) every {interval}s (Press Ctrl+C to stop)...")
+    for wp in watch_paths:
+        print(f"  -> {wp}")
+
+    webhook_server = None
+    if getattr(config, "WEBHOOK_ENABLED", True):
+        webhook_server = webhook_receiver.start_webhook_server()
+
     last_cleanup = time.time()
     last_approval_poll = time.time()
+    last_source_reload = time.time()
     last_maintenance_ts = time.monotonic()
+    offsets: dict[str, int] = {}
+    for wp in watch_paths:
+        offsets[wp] = os.path.getsize(wp) if os.path.exists(wp) else 0
+
     database.set_engine_heartbeat()
 
     try:
@@ -364,11 +410,43 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
         print(f"[WARNING] Startup maintenance cycle failed: {e}")
 
     try:
-        for line in tailer.tail_log_file(filepath, interval=interval, yield_idle=True):
-            if line is not None:
-                _process_log_line(line, dry_run=dry_run, ttl_hours=ttl_hours)
-
+        while True:
             now = time.time()
+            if now - last_source_reload >= 5.0:
+                watch_paths = _collect_watch_paths(filepath)
+                for wp in watch_paths:
+                    if wp not in offsets:
+                        offsets[wp] = os.path.getsize(wp) if os.path.exists(wp) else 0
+                last_source_reload = now
+
+            for wp in watch_paths:
+                if not os.path.exists(wp):
+                    offsets[wp] = 0
+                    continue
+                try:
+                    current_size = os.path.getsize(wp)
+                except OSError:
+                    continue
+
+                last_pos = offsets.get(wp, 0)
+                if current_size < last_pos:
+                    print(f"[WATCH] Log rotation/truncation detected on '{wp}'. Resetting offset to 0...")
+                    last_pos = 0
+
+                if current_size > last_pos:
+                    try:
+                        with open(wp, "r", encoding="utf-8", errors="ignore") as fh:
+                            fh.seek(last_pos)
+                            new_lines = fh.readlines()
+                            offsets[wp] = fh.tell()
+                    except (FileNotFoundError, PermissionError, OSError):
+                        continue
+
+                    if new_lines:
+                        for line in new_lines:
+                            _process_log_line(line, dry_run=dry_run, ttl_hours=ttl_hours)
+                        source_manager.update_last_seen(wp)
+
             if now - last_approval_poll >= APPROVAL_POLL_INTERVAL_SECONDS:
                 database.set_engine_heartbeat()
                 responder.poll_telegram_approvals(dry_run=dry_run, ttl_hours=ttl_hours)
@@ -385,9 +463,14 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
                 except Exception as e:
                     print(f"[WARNING] Scheduled maintenance cycle failed: {e}")
                 last_maintenance_ts = time.monotonic()
+
+            time.sleep(interval)
     except KeyboardInterrupt:
         print("\n[SHUTDOWN] Real-time log monitoring stopped cleanly. Goodbye!")
     finally:
+        if webhook_server is not None:
+            webhook_server.shutdown()
+            webhook_server.server_close()
         database.clear_engine_heartbeat()
         responder.flush_rate_limit_summary(force=True)
 

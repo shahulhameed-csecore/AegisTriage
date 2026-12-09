@@ -62,10 +62,18 @@ THREAT_FEED_URLS = [
     if u.strip()
 ]
 
-# Database, Allowlist & Hosts Tag Compatibility
+# Database, Allowlist, Log Sources & Hosts Tag Compatibility
 DB_PATH = os.getenv("DB_PATH", "soar.db")
 WHITELIST_FILE = os.getenv("WHITELIST_FILE", os.path.join(BASE_DIR, "whitelist.json"))
+LOG_SOURCES_FILE = os.getenv("LOG_SOURCES_FILE", os.path.join(BASE_DIR, "log_sources.json"))
 HOSTS_BLOCK_TAG = "# AEGISTRIAGE-BLOCK"
+
+# Universal Webhook Receiver Settings
+WEBHOOK_ENABLED = os.getenv("WEBHOOK_ENABLED", "true").strip().lower() in ("true", "1", "yes")
+WEBHOOK_HOST = os.getenv("WEBHOOK_HOST", "127.0.0.1").strip() or "127.0.0.1"
+WEBHOOK_PORT = int(os.getenv("WEBHOOK_PORT", "8080"))
+WEBHOOK_SECRET_TOKEN = os.getenv("WEBHOOK_SECRET_TOKEN", "").strip()
+WEBHOOK_INGEST_FILE = os.getenv("WEBHOOK_INGEST_FILE", os.path.join(BASE_DIR, "logs", "webhook_ingest.json"))
 
 # Dashboard Authentication & Role-Based Access Control (RBAC)
 DASHBOARD_ADMIN_USER = os.getenv("DASHBOARD_ADMIN_USER", "admin")
