@@ -18,7 +18,10 @@ Security teams running Wazuh SIEM often face **alert fatigue**, **API rate-limit
 flowchart TD
     A["Windows 11 Wazuh Agent<br/>(Port 1514)"] -->|"Telemetry"| B["Ubuntu Wazuh Manager<br/>(wazuh-analysisd, Level >= 3 -> alerts.json)"]
     B -->|"Encrypted SSH Stream<br/>(Port 22, tail -n 0 -F)"| C["logs/live_wazuh.json"]
-    C --> D["AegisTriage 5-Gate Triage Engine"]
+    L["Local Log Files & OS Presets<br/>(Windows Firewall, auth.log, Nginx)"] -->|"Multi-Source Tailer<br/>(source_manager.py)"| D["AegisTriage 5-Gate Triage Engine"]
+    W["Splunk / Elastic / Custom Apps"] -->|"Authenticated HTTP POST<br/>(webhook_receiver.py)"| WI["logs/webhook_ingest.json"]
+    WI --> D
+    C --> D
 
     subgraph Triage ["5-Gate Triage Pipeline"]
         D1["1. SQLite Deduplication<br/>(database.py)"]
@@ -44,6 +47,15 @@ flowchart TD
     G --> I["Streamlit RBAC Console<br/>(admin/viewer + Audit Trail)"]
     H --> I
 ```
+
+---
+
+## Universal Log Sources & Webhooks (v1.1)
+
+No Wazuh SIEM? AegisTriage v1.1 supports **multi-source file tailing** and a **zero-dependency authenticated HTTP webhook receiver** managed directly from the **Log Sources & Integrations** tab in `dashboard.py`:
+- **OS-Aware File Presets & Custom Logs (`source_manager.py`):** Connect Windows Firewall (`pfirewall.log`), Linux `auth.log`, Nginx, Suricata EVE JSON, or custom `.log`/`.json`/`.jsonl`/`.txt`/`.csv` files with strict canonical path validation.
+- **Splunk & SIEM Webhook Receiver (`webhook_receiver.py`):** Accepts `POST /webhook/<token>` (Splunk Webhook Alert Action compatible) and `POST /webhook` with `X-Aegis-Token` header, enforcing `hmac.compare_digest()`, a 256 KB payload cap, and 120 req/min per-IP rate limiting.
+- **Step-by-Step Setup:** See [`docs/UNIVERSAL_CONNECTORS_GUIDE.md`](docs/UNIVERSAL_CONNECTORS_GUIDE.md) for a complete plain-English walkthrough.
 
 ---
 

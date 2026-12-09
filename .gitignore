@@ -9,14 +9,17 @@ venv/
 *.db
 *.sqlite*
 
-# Runtime Logs, Feeds & Quarantine
+# Runtime Logs, Feeds, Local Sources & Quarantine
 logs/
 quarantine/
 feeds/
+log_sources.json
 benchmarks/tmp_checkpoint2/
 
-# Local Study Guides & Private Docs
+# Local Study Guides (keep docs/ guides tracked for GitHub)
 *_GUIDE.md
+!docs/
+!docs/*_GUIDE.md
 private_docs/
 *Layman_Project_Guide.docx
 

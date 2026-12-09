@@ -6,10 +6,12 @@ import json
 import os
 import sqlite3
 import pandas as pd
+import requests
 import streamlit as st
 import zstandard as zstd
 
 import archiver
+import config
 from config import (
     ARCHIVE_LOG_DIR,
     DASHBOARD_ADMIN_PASS,
@@ -20,6 +22,8 @@ from config import (
 )
 import database
 import responder
+import source_manager
+import webhook_receiver
 
 DB_PATH = "soar.db"
 
@@ -628,6 +632,164 @@ def _render_system_health_tab(is_admin: bool, username: str, role: str) -> None:
         st.dataframe(audit_df, hide_index=True, width="stretch")
 
 
+def _render_log_sources_tab(is_admin: bool, username: str, role: str) -> None:
+    """Render the Light Mode Universal Log Sources & Webhook Integrations tab."""
+    admin_tip = None if is_admin else "Admin role required"
+
+    if webhook_receiver.is_non_localhost_host():
+        st.warning(
+            "Network Exposure Notice: Webhook listener is bound to a non-localhost interface over unencrypted HTTP. "
+            "Place it behind an HTTPS reverse proxy (Nginx/Caddy) before accepting traffic over a LAN or WAN.",
+            icon=":material/warning:",
+        )
+
+    st.subheader("Active Log Sources")
+    sources = source_manager.load_sources()
+    if not sources:
+        st.info("No log sources registered yet.")
+    else:
+        for src in sources:
+            src_id = src.get("id", "")
+            c_info, c_status, c_toggle, c_del = st.columns([4.2, 1.3, 1.3, 1.0])
+            status_badge = "🟢 Enabled" if src.get("enabled") else "⚪ Disabled"
+            last_seen = src.get("last_seen") or "Never"
+            c_info.markdown(
+                f"**{src.get('name', 'Unnamed')}** (`{src.get('type', 'file')}`)  \n"
+                f"`{src.get('path', '')}` • Last seen: *{last_seen}*"
+            )
+            c_status.markdown(status_badge)
+            toggle_label = "Disable" if src.get("enabled") else "Enable"
+            if c_toggle.button(
+                toggle_label,
+                key=f"toggle_src_{src_id}",
+                disabled=not is_admin,
+                help=admin_tip,
+                use_container_width=True,
+            ):
+                ok, msg = source_manager.toggle_source(src_id)
+                if ok:
+                    _log_audit_safe(username, role, "TOGGLE_LOG_SOURCE", src.get("path", src_id), msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+
+            is_protected = bool(src.get("protected", False))
+            if c_del.button(
+                "Remove",
+                key=f"del_src_{src_id}",
+                disabled=(not is_admin) or is_protected,
+                help="Core built-in source cannot be deleted" if is_protected else admin_tip,
+                use_container_width=True,
+            ):
+                ok, msg = source_manager.remove_source(src_id)
+                if ok:
+                    _log_audit_safe(username, role, "REMOVE_LOG_SOURCE", src.get("path", src_id), msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+
+    st.divider()
+    st.subheader("Connect File Path or OS Preset")
+    if not is_admin:
+        st.info("Sign in as an **admin** user to add, preview, or modify log sources.")
+    else:
+        p1, p2, p3, p4 = st.columns(4)
+        if p1.button("Windows Firewall", use_container_width=True, key="preset_btn_winfw"):
+            st.session_state["new_src_name"] = "Windows Firewall Log"
+            st.session_state["new_src_path"] = r"C:\Windows\System32\LogFiles\Firewall\pfirewall.log"
+        if p2.button("Linux auth.log", use_container_width=True, key="preset_btn_auth"):
+            st.session_state["new_src_name"] = "Linux SSH Auth Log"
+            st.session_state["new_src_path"] = "/var/log/auth.log"
+        if p3.button("Nginx Access", use_container_width=True, key="preset_btn_nginx"):
+            st.session_state["new_src_name"] = "Nginx Access Log"
+            st.session_state["new_src_path"] = "/var/log/nginx/access.log"
+        if p4.button("Suricata EVE", use_container_width=True, key="preset_btn_suricata"):
+            st.session_state["new_src_name"] = "Suricata EVE JSON"
+            st.session_state["new_src_path"] = "/var/log/suricata/eve.json"
+
+        src_name = st.text_input("Source Name", key="new_src_name", placeholder="e.g. App Security Log")
+        src_path = st.text_input("File Path (.log, .json, .jsonl, .txt, .csv)", key="new_src_path", placeholder=r"e.g. logs\custom_app.jsonl")
+
+        b_test, b_add = st.columns(2)
+        if b_test.button("Test & Preview Path", icon=":material/preview:", use_container_width=True, key="test_path_btn"):
+            ok, msg, preview_lines = source_manager.test_file_path(src_path)
+            if ok:
+                st.success(msg)
+                if preview_lines:
+                    st.code("\n".join(preview_lines), language="text")
+                else:
+                    st.caption("No existing lines to preview yet.")
+            else:
+                st.error(msg)
+
+        if b_add.button("Add Log Source", type="primary", icon=":material/add_circle:", use_container_width=True, key="add_src_btn"):
+            ok, msg = source_manager.add_source(src_name, src_path, source_type="file")
+            if ok:
+                _log_audit_safe(username, role, "ADD_LOG_SOURCE", src_path, f"name={src_name}")
+                st.success(msg)
+                st.rerun()
+            else:
+                st.error(msg)
+
+    st.divider()
+    st.subheader("Universal Webhook Connector (Splunk / Elastic / Custom Apps)")
+    host_display = config.WEBHOOK_HOST
+    port_display = config.WEBHOOK_PORT
+
+    if not is_admin:
+        st.info("Admin role required to view or rotate webhook authentication tokens.")
+        return
+
+    token = webhook_receiver.ensure_webhook_token()
+    c_rev, c_rot = st.columns([2, 1])
+    reveal_token = c_rev.toggle("Reveal Secret Token", value=False, key="reveal_webhook_token")
+    if c_rot.button("Rotate Secret Token", icon=":material/autorenew:", use_container_width=True, key="rotate_webhook_btn"):
+        token = webhook_receiver.rotate_webhook_token()
+        _log_audit_safe(username, role, "ROTATE_WEBHOOK_TOKEN", "webhook_receiver", "rotated 32-char hex token")
+        st.success("Webhook secret token rotated and saved to `.env`.")
+
+    shown_token = token if reveal_token else f"{token[:4]}{'*' * 24}{token[-4:]}"
+    splunk_url = f"http://{host_display}:{port_display}/webhook/{shown_token}"
+    header_url = f"http://{host_display}:{port_display}/webhook"
+
+    st.markdown("**1. Splunk / Headerless Webhook URL (Token in Path):**")
+    st.code(splunk_url, language="text")
+    st.markdown("**2. Standard Header-Authenticated Endpoint (`X-Aegis-Token`):**")
+    st.code(f"POST {header_url}\nX-Aegis-Token: {shown_token}", language="text")
+
+    with st.expander("Integration Examples (Splunk, cURL, Python)"):
+        st.markdown("**Splunk Webhook Alert Action:** Paste the Token-in-Path URL above into Splunk's *Webhook URL* field.")
+        st.code(
+            f'curl -X POST "{header_url}" -H "Content-Type: application/json" '
+            f'-H "X-Aegis-Token: {shown_token}" '
+            f'-d \'{{"ip": "185.220.101.88", "description": "cURL Webhook Test"}}\'',
+            language="bash",
+        )
+        st.code(
+            "import requests\n"
+            f'requests.post("{header_url}", headers={{"X-Aegis-Token": "{shown_token}"}}, '
+            'json={"ip": "185.220.101.88", "rule": "Custom Python Alert"})',
+            language="python",
+        )
+
+    if st.button("Send Test Webhook Event", type="primary", icon=":material/send:", key="send_test_webhook_btn"):
+        target_host = "127.0.0.1" if host_display in ("0.0.0.0", "::") else host_display
+        test_url = f"http://{target_host}:{port_display}/webhook/{token}"
+        payload = {
+            "search_name": "AegisTriage Splunk Test Alert",
+            "result": {"src_ip": "185.220.101.88", "dest_port": "22"},
+        }
+        try:
+            resp = requests.post(test_url, json=payload, timeout=5)
+            st.success(f"Webhook responded HTTP {resp.status_code}: {resp.text}")
+            _log_audit_safe(username, role, "TEST_WEBHOOK", "185.220.101.88", f"status={resp.status_code}")
+        except requests.exceptions.RequestException as e:
+            st.warning(
+                f"Could not reach local webhook listener at `{test_url}` ({e}). "
+                "Start `main.py --watch --dry-run` to activate the background webhook server."
+            )
+
+
 def _render_dashboard_body(
     ioc_filter: str,
     status_filter: str,
@@ -637,19 +799,15 @@ def _render_dashboard_body(
     username: str,
     role: str,
 ) -> None:
-    """Render KPI cards, pending review queue, and 3-tab interactive console."""
+    """Render KPI cards, pending review queue, and 4-tab interactive console."""
     df = load_incidents()
-    if df.empty:
-        st.info("No incidents recorded yet. Run main.py to start triaging logs.")
-        return
-
-    filtered = apply_filters(df, ioc_filter, status_filter, search_query)
+    filtered = apply_filters(df, ioc_filter, status_filter, search_query) if not df.empty else pd.DataFrame()
 
     # Top KPI Metric Cards
     total_iocs = len(filtered)
-    blocked_critical = int((filtered["decision_group"] == "Blocked & Critical").sum())
-    pending_review = int((filtered["decision_group"] == "Pending Approval").sum())
-    monitored_ignored = int(filtered["decision_group"].isin(["Monitored", "Ignored"]).sum())
+    blocked_critical = int((filtered["decision_group"] == "Blocked & Critical").sum()) if not filtered.empty else 0
+    pending_review = int((filtered["decision_group"] == "Pending Approval").sum()) if not filtered.empty else 0
+    monitored_ignored = int(filtered["decision_group"].isin(["Monitored", "Ignored"]).sum()) if not filtered.empty else 0
 
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("Total Triaged", total_iocs, delta="Unique IOCs")
@@ -657,16 +815,20 @@ def _render_dashboard_body(
     k3.metric("Pending Analyst Review", pending_review, delta="Awaiting decision")
     k4.metric("Monitored / Ignored", monitored_ignored, delta="Low-risk / cleared")
 
-    _render_pending_queue(filtered, dry_run=dry_run_ui, is_admin=is_admin, username=username, role=role)
+    if not filtered.empty:
+        _render_pending_queue(filtered, dry_run=dry_run_ui, is_admin=is_admin, username=username, role=role)
 
-    tab_feed, tab_analytics, tab_health = st.tabs([
+    tab_feed, tab_analytics, tab_health, tab_sources = st.tabs([
         "Live Incident Feed",
         "Threat Analytics",
         "Archive & System Health",
+        "Log Sources & Integrations",
     ])
 
     with tab_feed:
-        if filtered.empty:
+        if df.empty:
+            st.info("No incidents recorded yet. Run `main.py --watch --dry-run` or connect a source in **Log Sources & Integrations**.")
+        elif filtered.empty:
             st.info("No incidents match the current sidebar filters.")
         else:
             table_df = filtered[[
@@ -746,52 +908,58 @@ def _render_dashboard_body(
         _render_override_expander(df, dry_run=dry_run_ui, is_admin=is_admin, username=username, role=role)
 
     with tab_analytics:
-        col_left, col_right = st.columns(2)
-        with col_left:
-            st.subheader("Containment breakdown")
-            outcomes = ["Blocked & Critical", "Pending Approval", "Monitored", "Ignored"]
-            outcome_counts = (
-                filtered["decision_group"]
-                .value_counts()
-                .reindex(outcomes, fill_value=0)
-                .rename_axis("Decision")
-                .to_frame("Incidents")
-            )
-            st.bar_chart(
-                outcome_counts,
-                horizontal=True,
-                x_label="Incidents",
-                y_label="Decision",
-                width="stretch",
-            )
-
-        with col_right:
-            st.subheader("Top attacker countries (flagged threats)")
-            threat_countries = filtered[
-                (filtered["type_label"] == "IP")
-                & (filtered["decision_group"].isin(["Blocked & Critical", "Pending Approval"]))
-                & (~filtered["country"].isin(["N/A", "Unknown", "", "None"]))
-            ]
-            if threat_countries.empty:
-                st.info("No country metadata recorded for flagged IP threats yet.")
-            else:
-                country_counts = (
-                    threat_countries["country"]
+        if filtered.empty:
+            st.info("No incident data available for analytics charts yet.")
+        else:
+            col_left, col_right = st.columns(2)
+            with col_left:
+                st.subheader("Containment breakdown")
+                outcomes = ["Blocked & Critical", "Pending Approval", "Monitored", "Ignored"]
+                outcome_counts = (
+                    filtered["decision_group"]
                     .value_counts()
-                    .head(10)
-                    .rename_axis("Country")
-                    .to_frame("Flagged Threats")
+                    .reindex(outcomes, fill_value=0)
+                    .rename_axis("Decision")
+                    .to_frame("Incidents")
                 )
                 st.bar_chart(
-                    country_counts,
+                    outcome_counts,
                     horizontal=True,
-                    x_label="Flagged Threats",
-                    y_label="Country",
+                    x_label="Incidents",
+                    y_label="Decision",
                     width="stretch",
                 )
 
+            with col_right:
+                st.subheader("Top attacker countries (flagged threats)")
+                threat_countries = filtered[
+                    (filtered["type_label"] == "IP")
+                    & (filtered["decision_group"].isin(["Blocked & Critical", "Pending Approval"]))
+                    & (~filtered["country"].isin(["N/A", "Unknown", "", "None"]))
+                ]
+                if threat_countries.empty:
+                    st.info("No country metadata recorded for flagged IP threats yet.")
+                else:
+                    country_counts = (
+                        threat_countries["country"]
+                        .value_counts()
+                        .head(10)
+                        .rename_axis("Country")
+                        .to_frame("Flagged Threats")
+                    )
+                    st.bar_chart(
+                        country_counts,
+                        horizontal=True,
+                        x_label="Flagged Threats",
+                        y_label="Country",
+                        width="stretch",
+                    )
+
     with tab_health:
         _render_system_health_tab(is_admin=is_admin, username=username, role=role)
+
+    with tab_sources:
+        _render_log_sources_tab(is_admin=is_admin, username=username, role=role)
 
 
 def _ensure_users_db() -> None:
