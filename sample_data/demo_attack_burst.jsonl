@@ -1,0 +1,5 @@
+{"timestamp":"2026-12-12T10:00:01Z","rule":{"id":"5712","level":10,"description":"Demo: SSHD brute force attack from known Tor/malicious IP"},"agent":{"name":"Demo-Host"},"data":{"srcip":"185.220.101.45"}}
+{"timestamp":"2026-12-12T10:00:02Z","rule":{"id":"9001","level":10,"description":"Demo: Suspicious C2 domain DNS query"},"agent":{"name":"Demo-Host"},"source_domain":"malicious-c2-beacon.xyz"}
+{"timestamp":"2026-12-12T10:00:03Z","rule":{"id":"9002","level":12,"description":"Demo: Known malware SHA-256 hash detected on disk"},"agent":{"name":"Demo-Host"},"syscheck":{"sha256_after":"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"}}
+{"timestamp":"2026-12-12T10:00:04Z","rule":{"id":"9003","level":8,"description":"Demo: Allowlisted public DNS IP (must NEVER be blocked)"},"agent":{"name":"Demo-Host"},"data":{"srcip":"8.8.8.8"}}
+{"timestamp":"2026-12-12T10:00:05Z","rule":{"id":"9004","level":5,"description":"Demo: Private RFC1918 LAN IP (must be dropped as noise)"},"agent":{"name":"Demo-Host"},"data":{"srcip":"192.168.1.50"}}

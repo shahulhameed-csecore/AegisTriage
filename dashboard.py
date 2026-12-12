@@ -23,6 +23,7 @@ from config import (
 import database
 import responder
 import source_manager
+import system_checks
 import webhook_receiver
 
 DB_PATH = "soar.db"
@@ -638,11 +639,53 @@ def _render_log_sources_tab(is_admin: bool, username: str, role: str) -> None:
 
     if webhook_receiver.is_non_localhost_host():
         st.warning(
-            "Network Exposure Notice: Webhook listener is bound to a non-localhost interface over unencrypted HTTP. "
-            "Place it behind an HTTPS reverse proxy (Nginx/Caddy) before accepting traffic over a LAN or WAN.",
+            "Network Exposure Notice: Webhook listener is bound to a non-localhost interface over unencrypted HTTP "
+            "(`X-Aegis-Token` is sent in cleartext). Place it behind an HTTPS reverse proxy (`deploy/Caddyfile` or "
+            "`cloudflared`, see `docs/REMOTE_WEBHOOK_HTTPS.md`) before accepting traffic over a LAN or WAN.",
             icon=":material/warning:",
         )
 
+    st.subheader("Instant Demo & Quick Test")
+    demo_col1, demo_col2 = st.columns([3, 1.4])
+    demo_col1.markdown(
+        "Append a 5-event sample attack burst (malicious IP, C2 domain, SHA-256 hash, `8.8.8.8` VIP allowlist check, "
+        "and `192.168.1.50` RFC1918 filter check) into `logs/sample_live.jsonl` to test live triage immediately."
+    )
+    if demo_col2.button(
+        "Simulate Attack Burst",
+        type="primary",
+        icon=":material/bolt:",
+        disabled=not is_admin,
+        help=admin_tip,
+        use_container_width=True,
+        key="simulate_attack_burst_btn",
+    ):
+        demo_src = os.path.join(config.BASE_DIR, "sample_data", "demo_attack_burst.jsonl")
+        demo_target = os.path.join(config.BASE_DIR, "logs", "sample_live.jsonl")
+        if not os.path.exists(demo_src):
+            st.error("Demo template `sample_data/demo_attack_burst.jsonl` not found.")
+        else:
+            os.makedirs(os.path.dirname(demo_target), exist_ok=True)
+            with open(demo_src, "r", encoding="utf-8") as src_fh:
+                burst_text = src_fh.read()
+            with open(demo_target, "a", encoding="utf-8") as dst_fh:
+                dst_fh.write(burst_text if burst_text.endswith("\n") else burst_text + "\n")
+            source_manager.add_source("Demo Attack Feed", os.path.join("logs", "sample_live.jsonl"), source_type="file", enabled=True)
+            _log_audit_safe(username, role, "SIMULATE_ATTACK_BURST", "logs/sample_live.jsonl", "appended 5 demo events")
+            st.success("Appended 5 demo attack events to `logs/sample_live.jsonl`! Watch `Live Incident Feed` update.")
+
+    with st.expander("Windows Event Log Shipper (PowerShell — No Wazuh/Splunk Needed)", icon=":material/terminal:"):
+        st.markdown(
+            "Windows stores `Security.evtx` and `Sysmon` logs in binary format. Run this built-in PowerShell shipper "
+            "to stream failed logons (Event 4625) and Sysmon process/DNS events (Events 1 & 22) to AegisTriage:"
+        )
+        st.code(
+            r"powershell -ExecutionPolicy Bypass -File .\scripts\windows_event_shipper.ps1 -LoopSeconds 10",
+            language="powershell",
+        )
+        st.caption("Add `-DryRun` to preview extracted events without sending HTTP requests.")
+
+    st.divider()
     st.subheader("Active Log Sources")
     sources = source_manager.load_sources()
     if not sources:
@@ -653,9 +696,10 @@ def _render_log_sources_tab(is_admin: bool, username: str, role: str) -> None:
             c_info, c_status, c_toggle, c_del = st.columns([4.2, 1.3, 1.3, 1.0])
             status_badge = "🟢 Enabled" if src.get("enabled") else "⚪ Disabled"
             last_seen = src.get("last_seen") or "Never"
+            note_suffix = f"  \n*{src['note']}*" if src.get("note") else ""
             c_info.markdown(
                 f"**{src.get('name', 'Unnamed')}** (`{src.get('type', 'file')}`)  \n"
-                f"`{src.get('path', '')}` • Last seen: *{last_seen}*"
+                f"`{src.get('path', '')}` • Last seen: *{last_seen}*{note_suffix}"
             )
             c_status.markdown(status_badge)
             toggle_label = "Disable" if src.get("enabled") else "Enable"
@@ -1413,7 +1457,17 @@ def main() -> None:
             st.success(f"Engine Status: Active ({status_detail})")
         else:
             st.warning(f"Engine Status: Idle / Stopped ({status_detail})")
-        st.caption("Run `main.py --watch` to stream logs and sync Telegram button taps in real time.")
+        st.caption("Run `main.py --watch` to stream logs and process live alerts.")
+
+        caps = system_checks.get_system_capabilities()
+        if caps["is_admin"]:
+            st.success("Admin / Root: Active (Live firewall blocking ready)")
+        else:
+            st.warning("Standard User (Dry-run recommended; live firewall requires Admin/sudo)")
+        if caps["wazuh_detected"]:
+            st.info("Wazuh: Detected")
+        else:
+            st.caption("Wazuh: Standalone Mode (Not Installed)")
         st.divider()
 
         st.header("Controls")

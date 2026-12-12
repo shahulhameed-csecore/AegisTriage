@@ -1,4 +1,4 @@
-﻿from contextlib import redirect_stdout
+from contextlib import redirect_stdout
 import csv
 from datetime import date, datetime, timedelta, timezone
 import gzip
@@ -41,10 +41,14 @@ SUMMARY_MD = os.path.join(BENCHMARK_DIR, "BENCHMARK_SUMMARY.md")
 
 def _reset_runtime_state() -> None:
     """Reset in-memory rate-limiter, behavior engine, and threat-feed cache state."""
-    responder._sent_timestamps.clear()
-    responder._suppressed_count = 0
-    responder._suppressed_by_verdict.clear()
-    responder._suppressed_samples.clear()
+    if hasattr(responder, "_sent_timestamps"):
+        responder._sent_timestamps.clear()
+    if hasattr(responder, "_suppressed_count"):
+        responder._suppressed_count = 0
+    if hasattr(responder, "_suppressed_by_verdict"):
+        responder._suppressed_by_verdict.clear()
+    if hasattr(responder, "_suppressed_samples"):
+        responder._suppressed_samples.clear()
     behavior.behavior_engine.reset()
     threat_feeds._feed_cache["mtimes"] = {}
 
@@ -141,10 +145,6 @@ def _run_single_1000_line_pass(lines: list[str]) -> dict:
                 config, "THREAT_FEEDS_DIR", feeds_dir
             ), patch.object(
                 config, "QUARANTINE_DIR", quar_dir
-            ), patch.object(
-                responder, "TELEGRAM_BOT_TOKEN", ""
-            ), patch.object(
-                responder, "TELEGRAM_CHAT_ID", ""
             ), redirect_stdout(
                 io.StringIO()
             ):
@@ -319,27 +319,36 @@ def _run_200_event_security_suite() -> dict:
             if hit:
                 rule_counts[hit["rule_triggered"]] += 1
 
-        # 5. 50 Burst Alerts through Telegram rate limiter
+        # 5. 50 Burst Alerts (Web Console HITL / Local Alert Logging in v1.1+)
         _reset_runtime_state()
         allowed_tg = [0]
+        if hasattr(responder, "TELEGRAM_BOT_TOKEN") and hasattr(responder, "TELEGRAM_CHAT_ID"):
+            def mock_tg_post(url, json=None, timeout=10):
+                allowed_tg[0] += 1
+                return MagicMock(status_code=200)
 
-        def mock_tg_post(url, json=None, timeout=10):
-            allowed_tg[0] += 1
-            return MagicMock(status_code=200)
-
-        with patch.object(responder, "TELEGRAM_BOT_TOKEN", "tok"), patch.object(
-            responder, "TELEGRAM_CHAT_ID", "123"
-        ), patch.object(responder.time, "monotonic", return_value=6000.0), patch.object(
-            responder.requests, "post", side_effect=mock_tg_post
-        ), redirect_stdout(
-            io.StringIO()
-        ):
-            for i in range(50):
-                responder.send_alert(
-                    {"ioc_type": "ip", "indicator": f"185.220.50.{i + 1}", "country": "DE", "abuse_score": 95, "vt_malicious": 10},
-                    "BLOCKED (DRY-RUN)",
-                )
-        throttled_tg = responder._suppressed_count
+            with patch.object(responder, "TELEGRAM_BOT_TOKEN", "tok"), patch.object(
+                responder, "TELEGRAM_CHAT_ID", "123"
+            ), patch.object(responder.time, "monotonic", return_value=6000.0), patch.object(
+                responder.requests, "post", side_effect=mock_tg_post
+            ), redirect_stdout(
+                io.StringIO()
+            ):
+                for i in range(50):
+                    responder.send_alert(
+                        {"ioc_type": "ip", "indicator": f"185.220.50.{i + 1}", "country": "DE", "abuse_score": 95, "vt_malicious": 10},
+                        "BLOCKED (DRY-RUN)",
+                    )
+            throttled_tg = getattr(responder, "_suppressed_count", 0)
+            tg_summary = f"{throttled_tg} / 50"
+        else:
+            with redirect_stdout(io.StringIO()):
+                for i in range(50):
+                    responder.send_alert(
+                        {"ioc_type": "ip", "indicator": f"185.220.50.{i + 1}", "country": "DE", "abuse_score": 95, "vt_malicious": 10},
+                        "BLOCKED (DRY-RUN)",
+                    )
+            tg_summary = "N/A (Web Console HITL)"
 
         # 6. 10 Malicious Domain Alerts (sinkhole + cleanup) & 10 Malicious File Alerts (quarantine + restore)
         domains_cleaned = 0
@@ -374,7 +383,7 @@ def _run_200_event_security_suite() -> dict:
             "behavioral_detections": rule_counts,
             "telegram_burst_attempted": 50,
             "telegram_burst_allowed": allowed_tg[0],
-            "telegram_burst_throttled": f"{throttled_tg} / 50",
+            "telegram_burst_throttled": tg_summary,
             "domain_sinkholed_and_cleaned": domains_cleaned,
             "files_quarantined_and_restored": files_restored,
         }

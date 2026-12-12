@@ -245,7 +245,7 @@ def update_incident_decision(
     action: str,
     is_blocked: int = 0,
     expires_at: str | None = None,
-    actor: str = "TELEGRAM_HITL",
+    actor: str = "WEB_CONSOLE",
 ) -> None:
     """Update an incident's action, actor, block flag, and expiration after an analyst decision."""
     with _connect() as conn:
@@ -285,25 +285,6 @@ def get_incident_by_rowid(rowid: int) -> tuple[str, str] | None:
         )
         row = cursor.fetchone()
         return (row[0], row[1]) if row else None
-
-
-def get_last_telegram_offset() -> int:
-    """Return the last processed Telegram `update_id` from `bot_state` (0 if unset)."""
-    with _connect() as conn:
-        cursor = conn.cursor()
-        cursor.execute("SELECT value FROM bot_state WHERE key = 'telegram_offset'")
-        row = cursor.fetchone()
-        return int(row[0]) if row and row[0] is not None else 0
-
-
-def set_last_telegram_offset(offset: int) -> None:
-    """Persist the last processed Telegram `update_id` in `bot_state`."""
-    with _connect() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            "INSERT OR REPLACE INTO bot_state (key, value) VALUES ('telegram_offset', ?)",
-            (str(offset),),
-        )
 
 
 def set_engine_heartbeat() -> None:

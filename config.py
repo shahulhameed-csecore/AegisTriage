@@ -6,8 +6,6 @@ load_dotenv()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ABUSEIPDB_KEY=os.getenv("ABUSEIPDB_API_KEY")
 VIRUSTOTAL_KEY=os.getenv("VIRUSTOTAL_API_KEY")
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 # Log Lifecycle & Retention Settings
 HOT_LOG_DIR = os.getenv("HOT_LOG_DIR", "logs/hot")
@@ -15,10 +13,6 @@ ARCHIVE_LOG_DIR = os.getenv("ARCHIVE_LOG_DIR", "logs/archive")
 HOT_RETENTION_DAYS = int(os.getenv("HOT_RETENTION_DAYS", "7"))
 NORMAL_ARCHIVE_DAYS = int(os.getenv("NORMAL_ARCHIVE_DAYS", "90"))
 MALICIOUS_ARCHIVE_DAYS = int(os.getenv("MALICIOUS_ARCHIVE_DAYS", "180"))
-
-# Telegram Alert Rate-Limiting Settings
-TELEGRAM_RATE_LIMIT_MAX = int(os.getenv("TELEGRAM_RATE_LIMIT_MAX", "5"))
-TELEGRAM_RATE_LIMIT_WINDOW = int(os.getenv("TELEGRAM_RATE_LIMIT_WINDOW", "300"))
 
 # Multi-Target Network Containment Settings ("local", "wazuh", "webhook")
 CONTAINMENT_MODES = [

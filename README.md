@@ -2,7 +2,7 @@
 
 **Automated Threat Triage, Behavioral Velocity & Multi-Vector Containment Engine**
 
-AegisTriage is a lightweight, Python-native SOAR (Security Orchestration, Automation, and Response) platform that bridges **Wazuh SIEM** detection with automated, policy-guarded containment. It streams live security alerts over an encrypted SSH bridge, filters RFC 1918 noise and allowlisted infrastructure, evaluates offline threat feeds and sliding-window behavioral bursts before spending external API quota, and orchestrates containment across host firewalls, Wazuh Active Response, DNS `hosts` sinkholes, file quarantine, and Telegram Human-in-the-Loop (HITL) approvals.
+AegisTriage is a lightweight, Python-native SOAR (Security Orchestration, Automation, and Response) platform that bridges **Wazuh SIEM**, local log files, and HTTP webhooks with automated, policy-guarded containment. It streams live security alerts, filters RFC 1918 noise and allowlisted infrastructure, evaluates offline threat feeds and sliding-window behavioral bursts before spending external API quota, and orchestrates containment across host firewalls, Wazuh Active Response, DNS `hosts` sinkholes, file quarantine, and the **Enterprise Light Mode Web Console** (`dashboard.py`) for analyst approvals.
 
 ---
 
@@ -34,8 +34,8 @@ flowchart TD
 
     D --> D1
     D5 -->|"Score >= 75 or VT >= 3"| E["Layer-2 Hard Allowlist Brake<br/>(responder.py)"]
-    D5 -->|"Medium Risk (45-74)"| T["Telegram HITL<br/>(Inline Approve / Ignore)"]
-    T -->|"Analyst Approved"| E
+    D5 -->|"Medium Risk (45-74)"| T["Web Console Pending Review Queue<br/>(dashboard.py)"]
+    T -->|"Admin Approved"| E
 
     E --> F1["netsh / ufw / pfctl<br/>Local Firewall"]
     E --> F2["Wazuh Active Response<br/>& Gateway Webhook"]
@@ -78,7 +78,7 @@ python -m venv venv
 .\venv\Scripts\pip.exe install -r requirements.txt
 Copy-Item .env.example .env
 ```
-Populate `.env` with your API keys, Telegram bot token/chat ID, and strong `DASHBOARD_ADMIN_PASS` / `DASHBOARD_VIEWER_PASS` credentials.
+Populate `.env` with your API keys, webhook settings, and containment configuration. First-run admin credentials are set directly in the Streamlit UI.
 
 ### 2. Start the Live Wazuh SSH Bridge & Triage Engine
 ```powershell

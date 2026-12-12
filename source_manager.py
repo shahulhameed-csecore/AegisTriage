@@ -6,6 +6,7 @@ import platform
 import re
 import uuid
 import config
+import system_checks
 
 ALLOWED_LOG_EXTENSIONS = {".log", ".json", ".jsonl", ".txt", ".csv"}
 
@@ -47,7 +48,9 @@ def _get_sources_file() -> str:
 
 
 def get_os_presets() -> list[dict]:
-    """Return OS-appropriate built-in log source presets."""
+    """Return OS-appropriate built-in log source presets with smart Wazuh auto-detection."""
+    wazuh_enabled = system_checks.is_wazuh_detected()
+    wazuh_note = "" if wazuh_enabled else "Wazuh not detected on host — enable manually if streaming from a remote VM"
     if platform.system() == "Windows":
         return [
             {
@@ -55,8 +58,9 @@ def get_os_presets() -> list[dict]:
                 "name": "Wazuh Live Bridge",
                 "type": "preset",
                 "path": r"logs\live_wazuh.json",
-                "enabled": True,
+                "enabled": wazuh_enabled,
                 "protected": True,
+                "note": wazuh_note,
             },
             {
                 "id": "preset-webhook-ingest",
@@ -81,8 +85,9 @@ def get_os_presets() -> list[dict]:
             "name": "Wazuh Live Bridge",
             "type": "preset",
             "path": "logs/live_wazuh.json",
-            "enabled": True,
+            "enabled": wazuh_enabled,
             "protected": True,
+            "note": wazuh_note,
         },
         {
             "id": "preset-webhook-ingest",
