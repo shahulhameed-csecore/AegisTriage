@@ -1,0 +1,23 @@
+# AegisTriage Production HTTPS Reverse Proxy (Caddy)
+# Replace `soar.example.com` with your actual DNS domain pointing to this host.
+# Caddy automatically provisions and renews Let's Encrypt TLS certificates.
+
+soar.example.com {
+    # Enforce 256 KB max request body to match AegisTriage's webhook cap
+    request_body {
+        max_size 256KB
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        -Server
+    }
+
+    # Forward authenticated webhook requests to localhost-only AegisTriage listener
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+}

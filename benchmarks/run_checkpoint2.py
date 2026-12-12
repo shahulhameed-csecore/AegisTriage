@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 from contextlib import redirect_stdout
 from datetime import date, datetime, timedelta, timezone
 import gzip
@@ -31,10 +31,14 @@ REPORT_MD = os.path.join(BENCHMARK_DIR, "comparison_report.md")
 
 
 def _reset_rate_limiter() -> None:
-    responder._sent_timestamps.clear()
-    responder._suppressed_count = 0
-    responder._suppressed_by_verdict.clear()
-    responder._suppressed_samples.clear()
+    if hasattr(responder, "_sent_timestamps"):
+        responder._sent_timestamps.clear()
+    if hasattr(responder, "_suppressed_count"):
+        responder._suppressed_count = 0
+    if hasattr(responder, "_suppressed_by_verdict"):
+        responder._suppressed_by_verdict.clear()
+    if hasattr(responder, "_suppressed_samples"):
+        responder._suppressed_samples.clear()
 
 
 def _pct_delta(base_val: float, new_val: float) -> str:
@@ -141,11 +145,7 @@ def run_checkpoint2() -> dict:
         with patch.dict(
             main.ENRICHERS,
             {"ip": mock_enrich_ip, "hash": mock_enrich_hash, "domain": mock_enrich_domain},
-        ), patch.object(database, "is_ioc_checked", side_effect=tracked_is_ioc_checked), patch.object(
-            responder, "TELEGRAM_BOT_TOKEN", ""
-        ), patch.object(
-            responder, "TELEGRAM_CHAT_ID", ""
-        ), redirect_stdout(
+        ), patch.object(database, "is_ioc_checked", side_effect=tracked_is_ioc_checked), redirect_stdout(
             io.StringIO()
         ):
             for line in lines:
@@ -190,36 +190,40 @@ def run_checkpoint2() -> dict:
         db_size_after_vacuum_kb = os.path.getsize(tmp_db) / 1024.0
         reclaimed_kb = max(0.0, db_size_before_vacuum_kb - db_size_after_vacuum_kb)
 
-        # --- Part 2.3: Step 4 (Telegram Burst Rate Limiter: 50 alerts in 1s) ---
+        # --- Part 2.3: Step 4 (Burst Alert Logging / Legacy Rate Limiter) ---
         _reset_rate_limiter()
         allowed_calls = 0
+        if hasattr(responder, "TELEGRAM_BOT_TOKEN") and hasattr(responder, "TELEGRAM_CHAT_ID"):
+            def mock_post(url, json=None, timeout=10):
+                nonlocal allowed_calls
+                allowed_calls += 1
+                return MagicMock(status_code=200)
 
-        def mock_post(url, json=None, timeout=10):
-            nonlocal allowed_calls
-            allowed_calls += 1
-            return MagicMock(status_code=200)
-
-        with patch.object(responder, "TELEGRAM_BOT_TOKEN", "mock-token"), patch.object(
-            responder, "TELEGRAM_CHAT_ID", "12345"
-        ), patch.object(responder.time, "monotonic", return_value=2000.0), patch.object(
-            responder.requests, "post", side_effect=mock_post
-        ), redirect_stdout(
-            io.StringIO()
-        ):
-            for i in range(50):
-                responder.send_alert(
-                    {
-                        "ioc_type": "ip",
-                        "indicator": f"185.220.99.{i + 1}",
-                        "country": "DE",
-                        "abuse_score": 95,
-                        "vt_malicious": 10,
-                    },
-                    "BLOCKED (DRY-RUN)",
-                )
-        burst_attempted = 50
-        burst_allowed = allowed_calls
-        burst_throttled = responder._suppressed_count
+            with patch.object(responder, "TELEGRAM_BOT_TOKEN", "mock-token"), patch.object(
+                responder, "TELEGRAM_CHAT_ID", "12345"
+            ), patch.object(responder.time, "monotonic", return_value=2000.0), patch.object(
+                responder.requests, "post", side_effect=mock_post
+            ), redirect_stdout(
+                io.StringIO()
+            ):
+                for i in range(50):
+                    responder.send_alert(
+                        {
+                            "ioc_type": "ip",
+                            "indicator": f"185.220.99.{i + 1}",
+                            "country": "DE",
+                            "abuse_score": 95,
+                            "vt_malicious": 10,
+                        },
+                        "BLOCKED (DRY-RUN)",
+                    )
+            burst_attempted = 50
+            burst_allowed = allowed_calls
+            burst_throttled = getattr(responder, "_suppressed_count", 0)
+        else:
+            burst_attempted = 50
+            burst_allowed = 0
+            burst_throttled = 0
 
         # --- Part 2.4: Steps 5 & 6 (Stream Splitting + Zstd Compression + Manifest) ---
         hot_files = [os.path.join(hot_dir, fn) for fn in os.listdir(hot_dir) if fn.endswith(".jsonl")]

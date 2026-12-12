@@ -14,6 +14,7 @@ import database
 import enricher
 import responder
 import source_manager
+import system_checks
 import tailer
 import threat_feeds
 import webhook_receiver
@@ -25,7 +26,7 @@ ENRICHERS = {
 }
 
 CLEANUP_INTERVAL_SECONDS = 60
-APPROVAL_POLL_INTERVAL_SECONDS = 4
+HEARTBEAT_INTERVAL_SECONDS = 5
 MAINTENANCE_INTERVAL_SECONDS = 86400
 
 
@@ -51,11 +52,6 @@ def parse_arguments():
         type=int,
         default=24,
         help="Hours before an auto-blocked IP automatically expires and unblocks (default: 24)",
-    )
-    cli.add_argument(
-        "--check-approvals",
-        action="store_true",
-        help="Poll Telegram for pending analyst button decisions once and exit",
     )
     cli.add_argument(
         "--run-maintenance",
@@ -257,7 +253,7 @@ def process_ioc(
         action = "PENDING_APPROVAL"
         print(
             f"[HITL] Medium-risk {ioc_type.upper()} {indicator} "
-            f"(AbuseIPDB: {abuse_score}%, VT: {vt_malicious}) -> {action}"
+            f"(AbuseIPDB: {abuse_score}%, VT: {vt_malicious}) -> {action} (review in Web Console)"
         )
         database.save_incident(
             ioc_type,
@@ -269,7 +265,6 @@ def process_ioc(
             country=country,
             rule=rule_text,
         )
-        responder.send_approval_request(ioc_type, indicator, abuse_score, vt_malicious)
     else:
         action = "MONITOR"
         print(
@@ -383,7 +378,12 @@ def _collect_watch_paths(cli_filepath: str | None) -> list[str]:
 
 
 def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int = 24) -> None:
-    """Continuously tail all enabled log sources, run webhook server, poll HITL, and maintain archives."""
+    """Continuously tail all enabled log sources, run webhook server, and maintain archives."""
+    caps = system_checks.get_system_capabilities()
+    priv_label = "Admin/Root" if caps["is_admin"] else "Standard User"
+    wazuh_label = "Detected" if caps["wazuh_detected"] else "Standalone Mode"
+    print(f"[SYSTEM] Privileges: {priv_label} | Wazuh: {wazuh_label}")
+
     source_manager.ensure_sources_file()
     watch_paths = _collect_watch_paths(filepath)
     print(f"[WATCH] Monitoring {len(watch_paths)} source(s) every {interval}s (Press Ctrl+C to stop)...")
@@ -392,10 +392,16 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
 
     webhook_server = None
     if getattr(config, "WEBHOOK_ENABLED", True):
+        if webhook_receiver.is_non_localhost_host():
+            print(
+                f"[SECURITY][WARNING] WEBHOOK_HOST={config.WEBHOOK_HOST} is non-localhost over plain HTTP; "
+                "X-Aegis-Token is transmitted unencrypted. Place behind Caddy/Cloudflare HTTPS "
+                "(see docs/REMOTE_WEBHOOK_HTTPS.md)."
+            )
         webhook_server = webhook_receiver.start_webhook_server()
 
     last_cleanup = time.time()
-    last_approval_poll = time.time()
+    last_heartbeat = time.time()
     last_source_reload = time.time()
     last_maintenance_ts = time.monotonic()
     offsets: dict[str, int] = {}
@@ -447,11 +453,9 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
                             _process_log_line(line, dry_run=dry_run, ttl_hours=ttl_hours)
                         source_manager.update_last_seen(wp)
 
-            if now - last_approval_poll >= APPROVAL_POLL_INTERVAL_SECONDS:
+            if now - last_heartbeat >= HEARTBEAT_INTERVAL_SECONDS:
                 database.set_engine_heartbeat()
-                responder.poll_telegram_approvals(dry_run=dry_run, ttl_hours=ttl_hours)
-                responder.flush_rate_limit_summary()
-                last_approval_poll = now
+                last_heartbeat = now
 
             if now - last_cleanup >= CLEANUP_INTERVAL_SECONDS:
                 cleanup_expired_blocks(dry_run=dry_run)
@@ -472,11 +476,10 @@ def watch_pipeline(filepath: str, dry_run: bool, interval: float, ttl_hours: int
             webhook_server.shutdown()
             webhook_server.server_close()
         database.clear_engine_heartbeat()
-        responder.flush_rate_limit_summary(force=True)
 
 
 def run_pipeline():
-    """Run AegisTriage in feed-sync, maintenance, approval-check, watch, or batch mode."""
+    """Run AegisTriage in feed-sync, maintenance, watch, or batch mode."""
     args = parse_arguments()
     os.makedirs(HOT_LOG_DIR, exist_ok=True)
     os.makedirs(ARCHIVE_LOG_DIR, exist_ok=True)
@@ -496,15 +499,10 @@ def run_pipeline():
 
     cleanup_expired_blocks(dry_run=args.dry_run)
 
-    if args.check_approvals:
-        responder.poll_telegram_approvals(dry_run=args.dry_run, ttl_hours=args.ttl)
-        return
-
     if args.watch:
         watch_pipeline(args.file, dry_run=args.dry_run, interval=args.interval, ttl_hours=args.ttl)
         return
 
-    responder.poll_telegram_approvals(dry_run=args.dry_run, ttl_hours=args.ttl)
     try:
         with open(args.file, "r", encoding="utf-8", errors="ignore") as f:
             lines = f.readlines()
@@ -514,9 +512,6 @@ def run_pipeline():
 
     for line in lines:
         _process_log_line(line, dry_run=args.dry_run, ttl_hours=args.ttl)
-
-    responder.poll_telegram_approvals(dry_run=args.dry_run, ttl_hours=args.ttl)
-    responder.flush_rate_limit_summary(force=True)
 
 
 if __name__ == "__main__":
